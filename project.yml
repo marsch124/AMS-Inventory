@@ -1,0 +1,101 @@
+# XcodeGen spec — run `xcodegen generate`, then open AMSInventory.xcodeproj (the .xcodeproj is not in git).
+# ONE app for iPhone and iPad (the Mac runs the iPad edition). The rules live in Core/ (InventoryCore, tested with
+# `swift test --package-path Core`), the screens in App/. 🚨 Nothing real ever goes in this repository: invented values only.
+name: AMSInventory
+options:
+  bundleIdPrefix: com.schabbauer
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: D24ENP83QQ
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    # The version lives here only; the Info.plist reads it from these two.
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  InventoryCore:
+    path: Core
+targets:
+  AMSInventory:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+    dependencies:
+      - package: InventoryCore
+    entitlements:
+      path: App/Config/App.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSInventory]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.schabbauer.AMSInventory]
+        com.apple.developer.icloud-services: [CloudDocuments]
+    settings:
+      base:
+        PRODUCT_NAME: "AMS Inventory"
+        PRODUCT_MODULE_NAME: AMSInventory
+        EXECUTABLE_NAME: AMSInventory
+        # The owner's app identity in App Store Connect — never change it.
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSInventory
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: App/Config/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: App/Config/Info.plist
+      properties:
+        CFBundleDisplayName: Inventory
+        CFBundleName: AMS Inventory
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleIconName: AppIcon
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: AMS Inventory uses the camera to photograph your things, read serial numbers, barcodes and receipts, and walk through a room. Everything is read on this device.
+        NSMicrophoneUsageDescription: AMS Inventory records sound with a room-walk video only because the camera does; the sound is not used or kept.
+        NSPhotoLibraryUsageDescription: AMS Inventory adds a photo you pick to a thing or reads a receipt on it.
+        NSPhotoLibraryAddUsageDescription: AMS Inventory saves a QR label picture when you ask it to.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Backup
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json]
+        NSUbiquitousContainers:
+          iCloud.com.schabbauer.AMSInventory:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: AMS Inventory
+            NSUbiquitousContainerSupportedFolderLevels: Any
+        CFBundleURLTypes:
+          - CFBundleURLName: com.schabbauer.AMSInventory
+            CFBundleURLSchemes: [amsinventory]
+            CFBundleTypeRole: Viewer
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  AMSInventoryUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: AMSInventory
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSInventoryUITests
+        TEST_TARGET_NAME: AMSInventory
+schemes:
+  AMSInventory:
+    build:
+      targets:
+        AMSInventory: all
+    test:
+      targets:
+        - AMSInventoryUITests

@@ -1,0 +1,125 @@
+# AMS Inventory 0.1: specification
+
+The native iPhone, iPad and Mac (iPad edition) app that takes over the Inventory part of AMS Packing. Code: `Core/Sources/InventoryCore` (data and rules, tested with `swift test --package-path Core`) and `App/Sources` (screens). Words for the app: `ChangeLog.swift` (What's new). Decided with Martin on 8 Dec 2026.
+
+## 1. Look
+1.1 Four tabs, each with its own colour: Rooms blue 185FA5, Look after amber BA7517, Papers purple 534AB7, Settings grey 5F5E5A. No teal anywhere.
+1.2 App icon: indigo 3C3489, a white hand-drawn house with a tag, no transparency. Icons inside the app are SF Symbols.
+1.3 The main button is always full colour. Every page where something is changed has Cancel and Save; on the Mac Escape is Cancel.
+
+## 2. Data
+2.1 One file `inventory.json` in iCloud Drive and a `Files` folder beside it for photos and PDFs. The file holds only the file names.
+2.2 `{ format, things, rooms, buy, kinds, imports, unreadableThings }`. `format` is 1; a file with a higher number is never written by this version.
+2.3 Days are text "2026-12-08". Every record has `meta {createdAt, modifiedAt, deletedAt}`; a removed record stays as a tombstone so the removal reaches other devices.
+2.4 Devices are merged record by record; the newest change wins. A field this version does not know is kept in `extra` and written back. An entry that cannot be read is kept whole in `unreadableThings`.
+2.5 A safety copy is made every day, and one before bringing in and before a restore.
+2.6 Thing: `id, name, room, spot, kind, brand, model, serial, barcode, bought, shop, price (for one), currency ("" = kronor), valueNow, warrantyUntil, count (at least 1), note, photos (max 6), cutout, papers, manualLink, care, parts, gone, lent, lookedAt, labelCode, notSame, from ("packing:<id>", "order:<number>", "" = made here)`.
+2.7 Room: `id, name, colour (hex, never teal), symbol, photo, rank, spots`. To buy line: `id, text, thing, part, done`. Kinds: the starter kinds, or his own list.
+2.8 Paper: `id, kind (receipt, deliveryNote, warrantyCard, manual, invoice, insurance, other), file, name, at`. Receipt, invoice and delivery note count as proof of purchase.
+2.9 Care task: `id, what, everyDays (0 = a note only), last, note`. Next due = last + every; with no last, from the day it was set up.
+2.10 Spare part: `id, name, months (0 = bought when needed), last, link`. Next due = last + months.
+2.11 Gone: `on, how (sold, givenAway, broken, lost, stolen), soldFor`. Lent: `to, on`.
+
+## 3. Rules
+3.1 Value today for one: his own `valueNow` if set; otherwise price less 15 % a year since the bought day, never under 10 % of the price. A thing's value is the figure times count. Gone things are not counted.
+3.2 Prices in another currency also show in kronor (section 9.9). Totals use kronor.
+3.3 Care presets: every week 7, 2 weeks 14, month 30, 2 months 60, 3 months 91, 6 months 182, year 365, 2 years 730 days.
+3.4 Warranty chips: 1, 2, 3, 5 years from the bought day.
+3.5 The complaint right in Sweden is 3 years from the bought day.
+3.6 Reminders at 9:00. At most 56 at once.
+
+## 4. Rooms tab (blue)
+4.1 Top line: "212 things · 384 600 kr" (count of things, sum of value today).
+4.2 Photo tiles in 2 columns: the room photo (or its colour and symbol), a coloured name strip with the count.
+4.3 Full-colour Scan button with a camera. Search finds by name, brand, model, serial, spot.
+4.4 Tap a room: its things grouped by spot (his order, then the rest). A row: first photo 40 pt, name, brand and model, value.
+4.5 A thing can be moved to another room from its page. Rooms and spots are edited in Settings.
+
+## 5. Scan (camera first)
+5.1 Take a photo. On the phone itself, the app guesses the name and the kind.
+5.2 It reads a serial number or a barcode from a label, or a receipt: shop, day, total. Nothing leaves the phone.
+5.3 He picks the room (and spot), checks the fields, then taps Save.
+5.4 Room walk on video: he films a room slowly; the app lists what it saw as suggestions; he swipes Keep or Skip on each. Kept ones are saved in that room with a picture from the video.
+5.5 Clean photo: the thing is cut out of its background (`cutout`) and used in lists. The original stays.
+
+## 6. A thing's page
+6.1 Photos (up to 6, the first leads), name, room and spot, kind.
+6.2 Details card: brand, model, serial (with scan), barcode, bought on, shop, price per piece, value today (worked out, or his own), warranty until with chips 1/2/3/5 years, count, note.
+6.3 Papers: add a photo or a PDF with one of the seven kinds. "Find the manual" opens a web search for brand + model + manual. A manual link can be kept.
+6.4 Care: care tasks with every N days; "Done today" sets last to today.
+6.5 Spare parts: name, every N months; one tap puts it on To buy ("Water filter for Fridge").
+6.6 More menu, the rarer parts, see section 9.
+
+## 7. Look after tab (amber)
+One list of what needs him, in this order:
+7.1 Care due (next due today or earlier).
+7.2 Warranty or 3-year complaint right ending within 30 days.
+7.3 Lent out (since, with the 21-day reminder).
+7.4 Spare parts due.
+7.5 Quarterly check: look at each thing once a quarter; "Looked at" sets `lookedAt` to today.
+7.6 Claim-ready: things missing a photo, a receipt (a proof paper), or a serial number. A serial number is only asked for electronics, appliances and tools.
+A group with nothing in it is left out. Reminders at 9:00.
+
+## 8. Papers tab (purple)
+8.1 All receipts and manuals from all things, searchable.
+8.2 Insurance PDF: room by room, with photos, prices, value today, the receipts at the end, and a "Gone this year" list.
+8.3 Yearly snapshot: on 1 January a dated copy of the list and its PDF are saved in iCloud as proof.
+8.4 To buy list: spare parts and typed lines; tick when bought.
+
+## 9. More menu on a thing
+9.1 Gone: sold, given away, broken, lost, stolen; the day; sold for. The thing stays but leaves counts, totals and Look after.
+9.2 Lent out: to whom, since. A reminder every 21 days.
+9.3 Sell ad: a Swedish Blocket text (name, brand, model, age, condition line, price).
+9.4 Price in the ad is rounded to 50.
+9.5 Claim letter: a Swedish reklamation letter, offered inside 3 years or the warranty.
+9.6 QR label: four letters or digits (`labelCode`) printed as a QR label; scanning it opens the thing.
+9.7 Look-alikes: two entries that are the same thing; he can merge them (photos, papers, care, parts are joined). "Not the same" is remembered in `notSame`.
+9.8 Merge keeps the older bought day and the higher count only if he says so.
+9.9 Prices in kronor: a foreign price also shows in kronor, with the day's rate; offline it is tried again later.
+
+## 10. Settings (grey)
+10.1 How it works: a picture of each part (day and night, invented values) and a few short lines; Signs in this app.
+10.2 What's new, every version, newest first. The version number shows.
+10.3 Bring in from AMS Packing (section 12).
+10.4 Rooms and kinds: add, rename, colour, symbol, photo, order by drag, spots.
+10.5 Backup and safety copies: list, restore.
+10.6 iCloud status: whether the file is in iCloud and when it last synced.
+
+## 11. Order Journey hand-over
+A delivered thing in AMS Order Journey can be sent here: name, shop, price, bought day, warranty, serial, order number, photo, receipt. The app opens it filled in so he picks the room, then Save. `from` is "order:<number>". Sending the same order twice opens the thing already here.
+
+## 12. Moving from AMS Packing
+12.1 Settings, Bring in from AMS Packing reads a Packing backup file. Nothing is lost; a safety copy is made first.
+12.2 Same file twice adds nothing twice: each thing is known by `from = "packing:<id>"`.
+12.3 Field mapping:
+- name → name
+- storage → room, by name (a missing room is created)
+- extra.spot → spot
+- category → kind
+- manufacturer → brand
+- model → model; serial → serial
+- acquired → bought
+- extra.shop → shop
+- price, currency → price, currency
+- extra.valueNow → valueNow
+- warranty → warrantyUntil
+- qtyOwned → count
+- note → note
+- photos (photo records with data: URLs) → files in `Files`, listed in photos
+- extra.papers [{id, kind, at, file}] → papers
+- extra.manualLink → manualLink
+- maintenance → care
+- extra.parts → parts
+- extra.gone → gone; extra.lent → lent
+- extra.lookedAt → lookedAt; extra.labelCode → labelCode; extra.notSame → notSame
+12.4 Travel-only fields (what Packing uses for trips) are kept untouched in the thing's `extra` under "packing".
+12.5 The Imports list records when, from where, and how many things, rooms and files came in, and how many were already here.
+
+## 13. Turned down earlier — never offer again
+- A receipt photo during the room walk.
+- Most valuable first (tap a total).
+- A one-thing claim PDF.
+- Gone rows per year on the main page.
+- An "insured enough" check.
+- Move a room.
+- Running costs.

@@ -1,0 +1,57 @@
+import Foundation
+
+// "What's new": every version, newest first. All words are plain English.
+
+public struct ChangeEntry: Sendable, Equatable, Identifiable {
+    public let version: String
+    public let date: String
+    public let new: [String]
+    public let changed: [String]
+    public let fixed: [String]
+    public var id: String { version }
+}
+
+public enum ChangeLog {
+    public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.1", date: "9 Dec 2026", new: [
+            "AMS Inventory is new. It takes over the Inventory part of AMS Packing and works on iPhone, iPad and the Mac (as the iPad app).",
+            "Four tabs, each with its own colour: Rooms in blue, Look after in amber, Papers in purple and Settings in grey.",
+            "Rooms: your rooms show as photo tiles in two columns, each with a coloured name strip and how many things are in it.",
+            "Rooms: the top line adds it up, for example 212 things and 384 600 kr.",
+            "Rooms: a full-colour Scan button with a camera adds a new thing. Search finds a thing by name, brand, model or serial number.",
+            "Rooms: tap a room to see its things grouped by spot. A row shows the first photo, the name, brand and model, and the value.",
+            "Scan: take a photo and the iPhone guesses the name and the kind of thing. This happens on the phone itself.",
+            "Scan: it reads a serial number or a barcode from a label, or reads a receipt for the shop, the day and the total.",
+            "Scan: you pick the room and tap Save. Nothing is saved before that.",
+            "Scan: Room walk on video. Film a room slowly and the app lists what it saw. Swipe to Keep or Skip each suggestion.",
+            "Scan: Clean photo cuts the thing out of its background, so the lists look tidy.",
+            "A thing: photos, name, room and spot, kind, and a Details card with brand, model, serial number (with scan), barcode, bought on, shop, price per piece, value today, warranty, count and note.",
+            "A thing: the value today is worked out at 15 % less each year, never under 10 % of the price. You can type your own value instead.",
+            "A thing: warranty until has quick chips for 1, 2, 3 and 5 years.",
+            "Papers on a thing: receipt, delivery note, warranty card, manual, invoice, insurance paper or other, as a photo or a PDF. Find the manual searches the web for brand, model and manual, and you can keep the link.",
+            "Care: tasks that repeat every so many days. Done today starts the count again.",
+            "Spare parts: a name and how often it wears out, in months. One tap puts it on the To buy list.",
+            "More menu on a thing: Gone, Lent out, Sell ad, Claim letter, QR label, Look-alikes and Prices in kronor.",
+            "Gone: sold, given away, broken, lost or stolen, with the day and what it sold for. The thing stays in the app.",
+            "Lent out: to whom and since when. A reminder comes every 21 days.",
+            "Sell ad: writes a Swedish Blocket text, with the price rounded to 50.",
+            "Claim letter: writes a Swedish reklamation letter, inside the 3-year complaint right or the warranty.",
+            "QR label: prints a small label to stick on the thing. Scanning it opens the thing.",
+            "Look-alikes: shows two entries that seem to be the same thing, and merges them if you say so.",
+            "Prices in kronor: a price in another currency also shows in kronor.",
+            "Look after: one list of what needs you. Care that is due, a warranty or 3-year complaint right ending within 30 days, things lent out, spare parts due, and the quarterly check.",
+            "Look after: Claim-ready lists things missing a photo, a receipt, or a serial number. A serial number is only asked for electronics, appliances and tools.",
+            "Look after: reminders come at 9:00.",
+            "Papers: all receipts and manuals from all things in one place.",
+            "Papers: Insurance PDF, room by room, with photos, prices, value today, the receipts at the end, and Gone this year.",
+            "Papers: Yearly snapshot. On 1 January a dated copy of the list and its PDF are saved in iCloud as proof.",
+            "Papers: the To buy list holds your spare parts.",
+            "Settings: How it works with pictures and short lines, What's new, and the version number.",
+            "Settings: Bring in from AMS Packing reads a Packing backup file with every thing, photo, paper, room, price, care task, part, gone and lent mark. Nothing is lost, and the same file brought in twice adds nothing twice.",
+            "Settings: edit your rooms and kinds, see backups and safety copies, and see the iCloud status.",
+            "AMS Order Journey can send a delivered thing here, with its name, shop, price, day, warranty, serial number, order number, photo and receipt. The app opens it so you pick the room.",
+            "Everything lives in iCloud Drive: one list file and a Files folder for photos and PDFs. Your devices merge their changes, and a safety copy is made every day.",
+        ], changed: [], fixed: []),
+    ]
+    public static var newest: ChangeEntry { entries[0] }
+}

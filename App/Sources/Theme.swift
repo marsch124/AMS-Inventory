@@ -24,10 +24,12 @@ enum Theme {
     static let money = Color(hex: "2E8B57")       // green: values in kronor
     // Signal colours, each with ONE meaning.
     static let late = Color(hex: "C62F2F")        // red: overdue / ended
-    static let soon = Color(hex: "C47F0A")        // amber: within 30 days
-    static let done = Color(hex: "2F9260")        // green: claim-ready / done
-    static let gone = Color(hex: "6F6480")        // grey-purple: gone or lent
-    static let warn = late
+    static let soon = Color(hex: "C9A100")        // yellow: within 30 days (not the amber of Look after)
+    static let done = Color(hex: "3C3489")        // indigo: claim-ready / done (green is only money)
+    static let gone = Color(hex: "6F6480")        // grey-purple: gone
+    static let lent = Color(hex: "7A5C3E")        // brown: lent out
+    static let other = Color(hex: "5F5E5A")       // grey: "not the same" (look-alikes)
+    static let warn = Color(hex: "B5307A")        // magenta: something went wrong (not "overdue")
 
     // Tight spacing everywhere.
     static let edge: CGFloat = 8

@@ -111,7 +111,7 @@ struct ThingPage: View {
         }
         if let l = t.lent {
             Label("Lent to \(l.to) since \(Day.words(l.on))", systemImage: "person.2.fill")
-                .foregroundStyle(Theme.ink(Theme.gone, scheme)).accessibilityIdentifier("thing-lent-line")
+                .foregroundStyle(Theme.ink(Theme.lent, scheme)).accessibilityIdentifier("thing-lent-line")
         }
     }
 
@@ -400,6 +400,7 @@ struct ThingPage: View {
     }
     private func save() {
         t.name = t.name.trimmingCharacters(in: .whitespaces)
+        if isNew { ui.handoffSaved() }
         // A new spot joins the room's spots.
         if var r = room, !t.spot.isEmpty, !r.spots.contains(t.spot) { r.spots.append(t.spot); store.save(r) }
         if isNew { t.meta = Meta() }

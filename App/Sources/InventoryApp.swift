@@ -51,6 +51,13 @@ final class UIState: ObservableObject {
     @Published var tab: Tab = .rooms
     /// A thing open on its page (new or changed).
     @Published var editing: ThingDraft?
+    /// The Order Journey hand-over waiting for its thing to be saved; cleared only after Save, so Cancel loses nothing.
+    var handoffBoard: String?
+    func handoffSaved() {
+        guard let name = handoffBoard else { return }
+        UIPasteboard(name: UIPasteboard.Name(name), create: false)?.items = []
+        handoffBoard = nil
+    }
     @Published var toast: Toast?
     @Published var scanning = false
     @Published var walking = false

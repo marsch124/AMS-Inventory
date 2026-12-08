@@ -246,7 +246,7 @@ struct QuarterlyCheckPage: View {
         .sheet(item: $gone) { p in
             GoneSheet(thing: Binding(
                 get: { store.thing(p.id) ?? Thing(name: "") },
-                set: { store.save($0) }))
+                set: { t in if store.thing(t.id) != nil { store.save(t) } }))   // never saves a blank thing
         }
     }
 }

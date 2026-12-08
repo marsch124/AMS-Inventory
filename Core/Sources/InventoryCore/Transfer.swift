@@ -94,7 +94,7 @@ public enum PackingMove {
             t.currency = Rates.code(s("currency")) == "SEK" ? "" : Rates.code(s("currency"))
             if case .number(let v)? = ex["valueNow"], v >= 0 { t.valueNow = v }
             t.warrantyUntil = Day.date(s("warranty")) != nil ? s("warranty") : ""
-            if let q = n("qtyOwned"), q >= 1 { t.count = Int(q) }
+            if let q = n("qtyOwned"), q >= 1 { t.count = Int(safe: q) ?? 1 }
             t.note = s("note")
             if case .array(let ps)? = o["photos"] { t.photos = ps.compactMap { if case .string(let r) = $0 { file(r) } else { nil } } }
             if case .array(let ps)? = ex["papers"] {
@@ -111,7 +111,7 @@ public enum PackingMove {
             if case .string(let v)? = ex["manualLink"] { t.manualLink = v }
             if case .object(let m)? = o["maintenance"] {
                 var every = 0, last = "", notes = "", link = ""
-                if case .number(let v)? = m["intervalDays"] { every = Int(v) }
+                if case .number(let v)? = m["intervalDays"] { every = Int(safe: v) ?? every }
                 if case .string(let v)? = m["lastDone"] { last = v }
                 if case .string(let v)? = m["notes"] { notes = v }
                 if case .string(let v)? = m["link"] { link = v }

@@ -59,7 +59,7 @@ extension KeyedDecodingContainer {
     }
     func whole(_ key: Key, _ fallback: Int) -> Int {
         if let v = try? decodeIfPresent(Int.self, forKey: key) { return v }
-        if let v = try? decodeIfPresent(Double.self, forKey: key) { return Int(v) }
+        if let v = try? decodeIfPresent(Double.self, forKey: key) { return Int(safe: v) ?? fallback }
         if let v = try? decodeIfPresent(String.self, forKey: key), let n = Int(v.trimmingCharacters(in: .whitespaces)) { return n }
         return fallback
     }
@@ -381,14 +381,16 @@ public struct InventoryData: Codable, Equatable, Sendable {
     public var buy: [BuyLine]
     /// His own kinds, once he changed them ([] = the starter kinds).
     public var kinds: [String]
+    /// When he last changed the kinds: the newer list wins when two devices meet ("" = never).
+    public var kindsChangedAt: String
     public var imports: [ImportRecord]
     /// Entries this version could not read, kept exactly as they were.
     public var unreadableThings: [JSONValue]
     public var extra: [String: JSONValue]
 
-    public init() { format = InventoryData.currentFormat; things = []; rooms = []; buy = []; kinds = []; imports = []; unreadableThings = []; extra = [:] }
+    public init() { format = InventoryData.currentFormat; things = []; rooms = []; buy = []; kinds = []; kindsChangedAt = ""; imports = []; unreadableThings = []; extra = [:] }
 
-    enum K: String, CodingKey, CaseIterable { case format, things, rooms, buy, kinds, imports, unreadableThings }
+    enum K: String, CodingKey, CaseIterable { case format, things, rooms, buy, kinds, kindsChangedAt, imports, unreadableThings }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         format = c.whole(.format, 1)
@@ -399,6 +401,7 @@ public struct InventoryData: Codable, Equatable, Sendable {
         let b: (items: [BuyLine], unreadable: [JSONValue]) = try c.lossy(.buy)
         buy = b.items
         kinds = try c.get(.kinds, [])
+        kindsChangedAt = (try? c.decodeIfPresent(String.self, forKey: .kindsChangedAt)) ?? ""
         imports = (try? c.get(.imports, [ImportRecord]())) ?? []
         unreadableThings = (try c.get(.unreadableThings, [JSONValue]())) + t.unreadable + r.unreadable + b.unreadable
         extra = unknownFields(d, known: Set(K.allCases.map(\.rawValue)))
@@ -408,6 +411,7 @@ public struct InventoryData: Codable, Equatable, Sendable {
         try c.encode(format, forKey: .format); try c.encode(things, forKey: .things); try c.encode(rooms, forKey: .rooms)
         try c.encode(buy, forKey: .buy)
         if !kinds.isEmpty { try c.encode(kinds, forKey: .kinds) }
+        if !kindsChangedAt.isEmpty { try c.encode(kindsChangedAt, forKey: .kindsChangedAt) }
         if !imports.isEmpty { try c.encode(imports, forKey: .imports) }
         if !unreadableThings.isEmpty { try c.encode(unreadableThings, forKey: .unreadableThings) }
         try writeUnknown(extra, e)
@@ -422,7 +426,10 @@ public struct InventoryData: Codable, Equatable, Sendable {
         out.things = mergeRecords(a.things, b.things)
         out.rooms = mergeRecords(a.rooms, b.rooms)
         out.buy = mergeRecords(a.buy, b.buy)
-        out.kinds = b.kinds.isEmpty ? a.kinds : (a.kinds.isEmpty ? b.kinds : (a.kinds.count >= b.kinds.count ? a.kinds : b.kinds))
+        // The list changed last wins (ISO moments sort as text); a stamped list also wins over an unstamped one.
+        let newer = b.kindsChangedAt > a.kindsChangedAt ? b : a
+        out.kinds = newer.kindsChangedAt.isEmpty ? (a.kinds.isEmpty ? b.kinds : a.kinds) : newer.kinds
+        out.kindsChangedAt = newer.kindsChangedAt
         out.imports = a.imports + b.imports.filter { i in !a.imports.contains(i) }
         out.unreadableThings = a.unreadableThings + b.unreadableThings.filter { !a.unreadableThings.contains($0) }
         for (k, v) in b.extra where out.extra[k] == nil { out.extra[k] = v }
@@ -440,4 +447,13 @@ public struct InventoryData: Codable, Equatable, Sendable {
     public func room(_ id: String) -> Room? { rooms.first { $0.id == id && !$0.isRemoved } }
     /// Every file any record uses (so nothing in the Files folder is ever cleared while in use).
     public var filesInUse: Set<String> { Set(things.flatMap(\.files) + rooms.map(\.photo).filter { !$0.isEmpty }) }
+}
+
+
+public extension Int {
+    /// A whole number from any Double, without crashing on NaN, infinity or huge values (nil then).
+    init?(safe v: Double) {
+        guard v.isFinite, v > Double(Int.min), v < Double(Int.max) else { return nil }
+        self = Int(v)
+    }
 }

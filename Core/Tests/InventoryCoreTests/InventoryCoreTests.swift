@@ -144,4 +144,12 @@ final class InventoryCoreTests: XCTestCase {
         XCTAssertEqual(Guide.parts.filter { $0.lines.contains { $0.text.count > 120 } }.count, 0)
         XCTAssertEqual(ChangeLog.entries.first?.version, "0.1")
     }
+
+    func testKindsNewestWinsAndSafeNumbers() {
+        var a = InventoryData(); a.kinds = ["A", "B", "C"]; a.kindsChangedAt = "2026-12-01T10:00:00Z"
+        var b = InventoryData(); b.kinds = ["A"]; b.kindsChangedAt = "2026-12-02T10:00:00Z"
+        XCTAssertEqual(InventoryData.merged(a, b).kinds, ["A"])
+        XCTAssertEqual(InventoryData.merged(b, a).kinds, ["A"])
+        XCTAssertNil(Int(safe: .nan)); XCTAssertNil(Int(safe: 1e300)); XCTAssertEqual(Int(safe: 3.7), 3)
+    }
 }

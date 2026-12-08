@@ -95,10 +95,10 @@ struct SettingsScreen: View {
         guard let bytes = try? Data(contentsOf: url) else { problem = "The file could not be opened."; return }
         do { preview = try PackingMove.preview(bytes) }
         catch PackingMove.Problem.notAPackingBackup {
-            if DataGuard.readBackup(bytes) != nil {
-                // AMS Inventory's own backup: kept as a safety copy, restored from Safety copies.
+            if let own = DataGuard.readBackup(bytes), let plain = try? JSONEncoder.app.encode(own) {
+                // AMS Inventory's own backup: kept (unwrapped) as a safety copy, restored from Safety copies.
                 let dest = store.copiesURL.appendingPathComponent("Backup brought in \(Store.stamp()).json")
-                try? bytes.write(to: dest); store.refreshCopies()
+                try? plain.write(to: dest); store.refreshCopies()
                 ui.say("Your backup is under Safety copies. Restore it there.", colour: Theme.settingsMain)
             } else { problem = "This is not a backup from AMS Packing or AMS Inventory." }
         } catch PackingMove.Problem.noThings { problem = "The backup holds no things." }
@@ -145,7 +145,12 @@ struct PackingPreviewSheet: View {
         }
     }
     private func bringIn() {
-        if !store.data.isEmpty { store.writeCopy(named: "Before AMS Packing move") }
+        guard !store.needsUpdate else {
+            dismiss(); ui.say("Update AMS Inventory first: this file was saved by a newer version.", colour: Theme.warn); return
+        }
+        if !store.data.isEmpty, !store.writeCopy(named: "Before AMS Packing move") {
+            dismiss(); ui.say("Nothing brought in: the safety copy could not be made.", colour: Theme.warn); return
+        }
         for f in preview.files { store.writeFile(f) }
         var result = PackingMove.Result(added: 0, alreadyHere: 0, roomsMade: 0)
         store.update { d in result = PackingMove.bringIn(preview, into: &d) }
@@ -204,13 +209,13 @@ struct KindsPage: View {
     var body: some View {
         List {
             ForEach(store.data.kindList, id: \.self) { k in Label(k, systemImage: Kinds.symbol(k)) }
-                .onMove { f, t in var l = store.data.kindList; l.move(fromOffsets: f, toOffset: t); store.update { $0.kinds = l } }
-                .onDelete { i in var l = store.data.kindList; l.remove(atOffsets: i); store.update { $0.kinds = l.isEmpty ? ["Other"] : l } }
+                .onMove { f, t in var l = store.data.kindList; l.move(fromOffsets: f, toOffset: t); store.update { $0.kinds = l; $0.kindsChangedAt = Moment.text(.now) } }
+                .onDelete { i in var l = store.data.kindList; l.remove(atOffsets: i); store.update { $0.kinds = l.isEmpty ? ["Other"] : l; $0.kindsChangedAt = Moment.text(.now) } }
             HStack {
                 TextField("New kind", text: $new).accessibilityIdentifier("kinds-new")
                 Button("Add") {
                     let k = new.trimmingCharacters(in: .whitespaces); var l = store.data.kindList
-                    if !k.isEmpty && !l.contains(k) { l.append(k); store.update { $0.kinds = l } }; new = ""
+                    if !k.isEmpty && !l.contains(k) { l.append(k); store.update { $0.kinds = l; $0.kindsChangedAt = Moment.text(.now) } }; new = ""
                 }.accessibilityIdentifier("kinds-add")
             }
         }
@@ -256,15 +261,17 @@ struct WhatsNewView: View {
 /// A thing handed over by AMS Order Journey: read once from the shared pasteboard, then cleared.
 enum HandoffInbox {
     @MainActor static func check(store: Store, ui: UIState, asked: Bool = false) {
+        // A thing page is open: leave it alone; the hand-over waits for the next time the app comes to the front.
+        guard ui.editing == nil else { if asked { ui.say("Save or cancel this thing first, then open the hand-over again.") }; return }
         for (n, name) in Handoff.pasteboards.enumerated() {
             guard let board = UIPasteboard(name: UIPasteboard.Name(name), create: false),
                   let bytes = board.data(forPasteboardType: Handoff.types[n]), let h = Handoff.read(bytes) else { continue }
-            board.items = []
             let (t, files) = h.thing()
             if let have = store.data.liveThings.first(where: { $0.from == t.from && !h.orderNo.isEmpty }) {
+                board.items = []
                 ui.tab = .rooms; ui.open(have.id, store: store); ui.say("\(have.name) is already here.")
             } else {
-                ui.tab = .rooms; ui.startNew(t, files: files, store: store)
+                ui.tab = .rooms; ui.startNew(t, files: files, store: store); ui.handoffBoard = name
                 ui.say("From AMS Order Journey: pick the room, then Save.")
             }
             return

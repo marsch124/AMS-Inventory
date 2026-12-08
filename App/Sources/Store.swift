@@ -303,6 +303,7 @@ final class Store: ObservableObject {
         let copies = NSFileVersion.unresolvedConflictVersionsOfItem(at: dataURL) ?? []
         guard !copies.isEmpty else { return }
         var merged = 0
+        var proven: [NSFileVersion] = []
         for v in copies {
             // A copy that cannot be read NOW (not fetched yet) stays where it is: it is another device's save.
             guard let raw = try? Data(contentsOf: v.url) else { continue }
@@ -312,10 +313,12 @@ final class Store: ObservableObject {
             } else if !raw.isEmpty {
                 park(raw)
             }
-            v.isResolved = true
-            try? v.remove()
+            proven.append(v)
         }
-        if merged > 0 { conflictsMerged += merged; scheduleSave() }
+        // The merged result is on disk first; only then the other device's copies are cleared.
+        if merged > 0 { conflictsMerged += merged; writeLocal() }
+        for v in proven { v.isResolved = true; try? v.remove() }
+        if merged > 0 { scheduleSave() }
     }
 
     /// Fetch the newest version, merge it in, write the result back.
@@ -451,10 +454,12 @@ final class Store: ObservableObject {
     func writeCopy(named: String? = nil, to target: URL? = nil) -> Bool {
         let url = target ?? copiesURL.appendingPathComponent((named ?? "Copy") + " " + Store.stamp() + ".json")
         guard !needsUpdate, let payload = try? JSONEncoder.app.encode(data) else { return false }
+        let existed = FileManager.default.fileExists(atPath: url.path)
+        if existed && target == nil { return false }          // never overwrite a named copy
         try? payload.write(to: url, options: .atomic)
         // Proved: read back, decoded, and the same number of every kind of record.
         guard let back = try? Data(contentsOf: url), DataGuard.bytesHold(back, data) else {
-            try? FileManager.default.removeItem(at: url)
+            if !existed { try? FileManager.default.removeItem(at: url) }
             return false
         }
         pruneCopies()
@@ -464,7 +469,7 @@ final class Store: ObservableObject {
 
     /// "2026-11-09T13.07.08": a moment that is safe in a file name.
     static func stamp() -> String {
-        Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: ".")
+        Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: true)).replacingOccurrences(of: ":", with: ".")
     }
 
     /// Daily copies: keep 60. Named copies ("Before restore"): keep all.
@@ -483,7 +488,8 @@ final class Store: ObservableObject {
 
     /// What a copy holds, without restoring it (nil when it cannot be read).
     func peek(_ url: URL) -> InventoryData? {
-        (try? Data(contentsOf: url)).flatMap { try? JSONDecoder.app.decode(InventoryData.self, from: $0) }
+        // A backup made with "Save a backup" is wrapped in an envelope: read it through DataGuard, never as an empty file.
+        (try? Data(contentsOf: url)).flatMap { DataGuard.readBackup($0) ?? (try? JSONDecoder.app.decode(InventoryData.self, from: $0)) }
     }
 
     /// Puts everything back as it was in the copy, after keeping a copy of now. The restored records are stamped
@@ -491,6 +497,7 @@ final class Store: ObservableObject {
     @discardableResult
     func restore(from url: URL) -> Bool {
         guard !needsUpdate, let incoming = peek(url), !incoming.isFromNewerVersion else { return false }
+        if incoming.isEmpty && !data.isEmpty { return false }      // an empty copy would remove everything: refused
         if !data.isEmpty, !writeCopy(named: "Before restore") { return false }
         data = DataGuard.restored(copy: incoming, current: data)
         if fileState == .damaged { sharedLoaded = true; fileState = .ready }     // the person chose what the file shall hold

@@ -57,7 +57,9 @@ struct GoneSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.accessibilityIdentifier("gone-cancel") }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).fontWeight(.semibold).accessibilityIdentifier("gone-save") }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).fontWeight(.semibold)
+                    .disabled(how == .sold && !soldFor.trimmingCharacters(in: .whitespaces).isEmpty && Money.parse(soldFor) == nil)
+                    .accessibilityIdentifier("gone-save") }
             }
             .onAppear {
                 if let g = thing.gone {
@@ -88,11 +90,11 @@ struct LentSheet: View {
                 Section {
                     TextField("To whom", text: $to).textInputAutocapitalization(.words).accessibilityIdentifier("lent-to")
                     DatePicker("Since", selection: $day, in: ...Date(), displayedComponents: .date).accessibilityIdentifier("lent-since")
-                } header: { PartHeading(text: "Lent out", colour: Theme.gone) }
+                } header: { PartHeading(text: "Lent out", colour: Theme.lent) }
                 if thing.lent != nil {
                     Section {
                         Button { thing.lent = nil; dismiss() } label: { Label("Back home", systemImage: "house") }
-                            .buttonStyle(MainButtonStyle(colour: Theme.gone))
+                            .buttonStyle(MainButtonStyle(colour: Theme.lent))
                             .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                             .accessibilityIdentifier("lent-back-home")
                     }
@@ -336,7 +338,7 @@ struct LookAlikesPage: View {
                             HStack(spacing: 6) {
                                 pill("Keep left", Theme.rooms, "lookalike-keep-left-\(n)") { merge(keep: pair.0, from: pair.1) }
                                 pill("Keep right", Theme.rooms, "lookalike-keep-right-\(n)") { merge(keep: pair.1, from: pair.0) }
-                                pill("Not the same", Theme.gone, "lookalike-not-same-\(n)") { notSame(pair.0.id, pair.1.id) }
+                                pill("Not the same", Theme.other, "lookalike-not-same-\(n)") { notSame(pair.0.id, pair.1.id) }
                             }
                         }
                         .padding(10)

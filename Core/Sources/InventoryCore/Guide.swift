@@ -40,9 +40,11 @@ public enum Guide {
         sign("coral", "camera.viewfinder", "D85A30", "Coral", "Scan and the room walk: the camera."),
         sign("green-money", "banknote", "2E8B57", "Green figure", "What a thing is worth today, in kronor."),
         sign("red", "exclamationmark.circle.fill", "C62F2F", "Red", "Overdue, or the time has ended."),
-        sign("lent", "person.2.fill", "6F6480", "Two people", "Lent out to someone."),
+        sign("lent", "person.2.fill", "7A5C3E", "Two people, brown", "Lent out to someone."),
         sign("gone", "archivebox", "6F6480", "Grey-purple word", "Gone: sold, given away, broken, lost or stolen."),
-        sign("ring", "circle.dashed", "2F9260", "Green ring", "Claim-ready: how many things have photo, receipt and serial."),
+        sign("ring", "circle.dashed", "3C3489", "Indigo ring", "Claim-ready: how many things have photo, receipt and serial."),
+        sign("yellow", "clock.fill", "C9A100", "Yellow", "Due within 30 days."),
+        sign("magenta", "exclamationmark.triangle.fill", "B5307A", "Magenta message", "Something did not work; the message says why."),
         sign("badge", "number.circle.fill", "C62F2F", "Number on Look after", "How many things need you today."),
     ]
 

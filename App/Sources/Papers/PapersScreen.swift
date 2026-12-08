@@ -215,7 +215,9 @@ struct PapersScreen: View {
                 Section {
                     ForEach(openBuy) { line in
                         HStack(spacing: 10) {
-                            Button { tick(line) } label: { Image(systemName: "circle").font(.title3).foregroundStyle(Theme.papers) }
+                            Button { tick(line) } label: {
+                                Label("Bought", systemImage: "circle").font(.caption.weight(.semibold)).foregroundStyle(Theme.ink(Theme.papers, scheme))
+                            }
                                 .buttonStyle(.plain).accessibilityLabel("Bought: \(line.text)")
                                 .accessibilityIdentifier("buy-tick-\(line.id)")
                             Text(line.text).font(.subheadline)
@@ -318,8 +320,19 @@ struct PapersScreen: View {
             guard let i = d.buy.firstIndex(where: { $0.id == line.id }) else { return }
             d.buy[i].done = today; d.buy[i].meta.modifiedAt = .stamp
         }
+        var oldLast: String?
         if !line.thing.isEmpty, !line.part.isEmpty {
+            oldLast = store.thing(line.thing)?.parts.first(where: { $0.id == line.part })?.last
             store.change(line.thing) { t in if let i = t.parts.firstIndex(where: { $0.id == line.part }) { t.parts[i].last = today } }
+        }
+        ui.say("Bought: \(line.text)", colour: Theme.papers) {
+            store.update { d in
+                guard let i = d.buy.firstIndex(where: { $0.id == line.id }) else { return }
+                d.buy[i].done = ""; d.buy[i].meta.modifiedAt = .stamp
+            }
+            if let old = oldLast {
+                store.change(line.thing) { t in if let i = t.parts.firstIndex(where: { $0.id == line.part }) { t.parts[i].last = old } }
+            }
         }
     }
 }

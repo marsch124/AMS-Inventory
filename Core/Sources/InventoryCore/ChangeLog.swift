@@ -13,6 +13,22 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.4", date: "9 Dec 2026", new: [
+            "A new app icon: a warm coral background (light at the top, a little darker at the bottom) with a white line drawing of a shelf holding two books, a mug and a round thing. It replaces the indigo house with a tag.",
+            "The Inventory tab opens calmly: a slim line on top, for example \"437 things · worth 26 696 kr\", instead of a list of hundreds of things.",
+            "A big search box, \"Where is…?\": type a few letters and the matching things appear right there.",
+            "An amber button \"N need a look ›\" opens Look after. It shows only when something needs a look.",
+            "A brown button \"N lent out ›\" opens the list of things you have lent out. It shows only when something is lent out.",
+            "Rooms as large coloured cards side by side: the room's photo if it has one, otherwise its colour with its big sign. Each card shows the room's name and how many things are in it; tap it to open the room.",
+            "Kinds as a two-column list: each kind with its coloured sign and its count. Tap one to see the things of that kind.",
+            "The last row, \"All things A–Z\", opens the full list, the one that used to be the front page.",
+        ], changed: [
+            "The front page no longer lists all your things. It shows where to look instead: search, rooms and kinds.",
+            "Need a look and Lent out are now buttons with a count, in amber and brown, instead of a tile and a chip.",
+        ], fixed: [
+            "The old front page was too long to be useful: hundreds of rows to scroll through. This is gone.",
+            "Removed: the three big total tiles (Things, Worth today, Need a look) and the chips All, By room, By kind and Lent out. The two totals live in the slim line, and the chips' jobs are done by Rooms, Kinds and the lent out button.",
+        ]),
         ChangeEntry(version: "0.3", date: "9 Dec 2026", new: [
             "A new first tab, Inventory (violet): every one of your things in one list. Before, the app had no page that listed them all.",
             "Three tiles on top: Things (how many), Worth today (in kronor, green) and Need a look (how many Look after items are due today or late). Tap Need a look to open Look after.",

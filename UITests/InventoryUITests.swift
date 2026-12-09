@@ -16,17 +16,21 @@ final class InventoryUITests: XCTestCase {
         try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name + ".png"))
     }
 
-    /// 0.3: the Inventory tab opens first — totals, the four ways to show, every thing in one list.
-    func testInventoryTabListsEveryThing() {
+    /// 0.4: the Inventory front page — totals line, room cards, kinds; the full list one tap away, not on the front.
+    func testInventoryFrontPage() {
         app.launch()
         let things = app.descendants(matching: .any)["inventory-total-things"]
         XCTAssertTrue(things.waitForExistence(timeout: 10), "Inventory is not the first tab")
-        XCTAssertTrue(app.descendants(matching: .any)["inventory-total-worth"].exists)
-        XCTAssertTrue(app.buttons["thing-row-espresso-machine"].waitForExistence(timeout: 5), "a thing is not in the list")
+        XCTAssertTrue(app.buttons["inventory-room-0"].waitForExistence(timeout: 5), "no room cards")
+        XCTAssertFalse(app.buttons["thing-row-espresso-machine"].exists, "things are listed on the front page")
         shot("inventory")
-        for k in ["room", "kind", "lent", "all"] {
-            app.buttons["inventory-show-\(k)"].tap(); sleep(1); shot("inventory-\(k)")
-        }
+        app.buttons["inventory-all"].tap()
+        XCTAssertTrue(app.buttons["thing-row-espresso-machine"].waitForExistence(timeout: 5), "All things A–Z misses a thing")
+        shot("inventory-all")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["inventory-room-0"].tap()
+        XCTAssertTrue(app.buttons["room-new-thing"].waitForExistence(timeout: 5), "a room card does not open its room")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["inventory-add"].tap()
         XCTAssertTrue(app.buttons["inventory-add-scan"].waitForExistence(timeout: 5), "+ Add has no Scan")
         shot("inventory-add")

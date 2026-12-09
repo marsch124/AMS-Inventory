@@ -1,6 +1,6 @@
-# AMS Inventory 0.3: specification
+# AMS Inventory 0.4: specification
 
-The native iPhone, iPad and Mac (iPad edition) app that takes over the Inventory part of AMS Packing. Code: `Core/Sources/InventoryCore` (data and rules, tested with `swift test --package-path Core`) and `App/Sources` (screens). Words for the app: `ChangeLog.swift` (What's new). Decided with Martin on 8 Dec 2026. Version 0.3 (9 Dec 2026) adds the Inventory tab (section 16). Version 0.2 "One home" (9 Dec 2026): things live in AMS Packing's iCloud database (section 14); sections 2.1 to 2.6 and 2.8 to 2.11 now describe how a thing is shown, section 14 how it is stored.
+The native iPhone, iPad and Mac (iPad edition) app that takes over the Inventory part of AMS Packing. Code: `Core/Sources/InventoryCore` (data and rules, tested with `swift test --package-path Core`) and `App/Sources` (screens). Words for the app: `ChangeLog.swift` (What's new). Decided with Martin on 8 Dec 2026. Version 0.4 (9 Dec 2026): new coral app icon (white line drawing of a shelf with two books, a mug and a round thing; soft gradient, light top to darker bottom; replaces the indigo house with a tag) and the new front page (section 16). Version 0.3 (9 Dec 2026) adds the Inventory tab (section 16). Version 0.2 "One home" (9 Dec 2026): things live in AMS Packing's iCloud database (section 14); sections 2.1 to 2.6 and 2.8 to 2.11 now describe how a thing is shown, section 14 how it is stored.
 
 ## 1. Look
 1.1 Four tabs, each with its own colour: Inventory violet 534AB7, Rooms blue 185FA5, Look after amber BA7517, Settings grey 5F5E5A. Papers is no longer a tab (0.3): it is a page opened from Look after, in amber. No teal anywhere.
@@ -148,19 +148,14 @@ A delivered thing in AMS Order Journey can be sent here: name, shop, price, boug
 - The same lookup stops Remove (section 14).
 - AMS Packing 0.135 has no Inventory tab any more; its warranty, care and quarterly reminders are off, so only this app's Look after reminds.
 
-## 16. Inventory tab (0.3, violet 534AB7)
-16.1 Why: there was no page listing all things. It is the first tab and the one the app opens on.
-16.2 Three tiles on top: Things (count of things not gone), Worth today (sum of value today in kronor, green 2E8B57) and Need a look (count of Look after items due today or late). Tapping Need a look opens the Look after tab.
-16.3 One search field, "Search N things" (N = count). It matches name, brand, model, serial, spot, kind, shop, note, label code and room name.
-16.4 Four chips: All, By room, By kind, Lent out.
-- All: A to Z with a letter heading.
-- By room: headings in the room's colour; things with no room under "No room yet", last.
-- By kind: headings by kind; "No kind yet" last.
-- Lent out: only things that are lent out.
-Every heading shows its count.
-16.5 A row: first photo, name, room and spot, value today in green, and the lent mark (two people, brown) when lent out. The suitcase line "Seen in Packing" (section 15) is on the thing's page, not in the row.
+## 16. Inventory tab (0.3, violet 534AB7; front page redone in 0.4)
+16.1 Why: there was no page listing all things. It is the first tab and the one the app opens on. In 0.4 it stopped listing hundreds of things on the front page ("only an idiot lists hundreds of items on the front page").
+16.2 Front page, top to bottom (0.4): (a) A big search field at the very top, "Where is…?", always shown; typing shows the matching things in place of the page. (b) A slim line "437 things · worth 26 696 kr" (things not gone, counted by pieces; value today in kronor, space as thousands separator). (c) An amber button "N need a look ›" (Theme.lookAfter BA7517; N = Look after items due today or late) that opens the Look after tab; shown only when N > 0. (d) A brown button "N lent out ›" (Theme.lent 7A5C3E) that opens the list of lent things; shown only when N > 0. (e) "Rooms": large coloured cards side by side; each shows the room's photo, or without a photo the room's colour with its big sign, plus the name and the number of things; tap opens the room. (f) "Kinds": a two-column list, each kind with its coloured sign and count; tap opens the things of that kind. (g) The last row, "All things A–Z", opens the full list (A to Z, letter headings).
+16.3 Search matches name, brand, model, serial, spot, kind, shop, note, label code and room name.
+16.4 Removed in 0.4: the three big total tiles (Things, Worth today, Need a look) and the chips All, By room, By kind, Lent out. Their jobs: the slim line (totals), the amber button (Need a look), the brown button (Lent out), Rooms and Kinds (grouping), "All things A-Z" (full list). 0.3 text for reference: the chips were All (A to Z), By room (room colour headings, "No room yet" last), By kind ("No kind yet" last) and Lent out, each heading with its count.
+16.5 A row (in the full list, search results and kind lists): first photo, name, room and spot, value today in green, and the lent mark (two people, brown) when lent out. The suitcase line "Seen in Packing" (section 15) is on the thing's page, not in the row.
 16.6 "+ Add" menu at the top right: Scan a thing, Room walk, Type it in.
 16.7 Tabs: Inventory, Rooms, Look after, Settings. Rooms has no scan buttons any more.
 16.8 Papers is no longer a tab: it is the row "Papers and insurance" at the top of Look after (same page: insurance PDF, CSV, yearly snapshots, To buy, all papers), coloured Look after's amber.
 16.9 A label link (QR label, section 9.6) or a thing handed over from another app (section 11) opens on the Inventory tab.
-16.10 How it works has a new first part "Inventory" (picture name "inventory"); Signs in this app: violet = Inventory (replaces the purple Papers sign) and the chips sign.
+16.10 How it works has a new first part "Inventory" (picture name "inventory"); Signs in this app: violet = Inventory (replaces the purple Papers sign) and (0.4) the chips sign is removed; amber also means the "need a look" button, brown the "lent out" button.

@@ -159,7 +159,7 @@ struct ThingRow: View {
                 }
                 Spacer(minLength: 4)
                 if thing.lent != nil {
-                    Label("Lent", systemImage: "person.2.fill").labelStyle(.iconOnly).foregroundStyle(Theme.gone)
+                    Label("Lent", systemImage: "person.2.fill").labelStyle(.iconOnly).foregroundStyle(Theme.lent)
                         .accessibilityLabel("Lent out")
                 }
                 if let g = thing.gone {

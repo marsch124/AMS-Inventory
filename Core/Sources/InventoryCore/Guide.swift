@@ -36,13 +36,12 @@ public enum Guide {
     public static let signs: [Sign] = [
         sign("violet", "list.bullet.rectangle.fill", "534AB7", "Violet", "Inventory: every thing in one list."),
         sign("blue", "house.fill", "185FA5", "Blue", "Rooms: your rooms and things."),
-        sign("amber", "wrench.and.screwdriver.fill", "BA7517", "Amber", "Look after: care, warranty, parts and the Papers page."),
+        sign("amber", "wrench.and.screwdriver.fill", "BA7517", "Amber", "Look after: care, warranty, parts and the Papers page; also the \"need a look\" button on Inventory."),
         sign("coral", "camera.viewfinder", "D85A30", "Coral", "Scan and the room walk: the camera."),
         sign("green-money", "banknote", "2E8B57", "Green figure", "What a thing is worth today, in kronor."),
         sign("red", "exclamationmark.circle.fill", "C62F2F", "Red", "Overdue, or the time has ended."),
-        sign("lent", "person.2.fill", "7A5C3E", "Two people, brown", "Lent out to someone."),
+        sign("lent", "person.2.fill", "7A5C3E", "Brown", "Lent out: the two-people mark on a thing and the \"lent out\" button on Inventory."),
         sign("packing", "suitcase", "5F5E5A", "Suitcase, grey", "Seen in Packing: the packing lists and kits a thing is on."),
-        sign("chips", "line.3.horizontal.decrease.circle", "534AB7", "Chips on Inventory", "All, By room, By kind and Lent out: how the list is grouped. The filled one is on."),
         sign("gone", "archivebox", "6F6480", "Grey-purple word", "Gone: sold, given away, broken, lost or stolen."),
         sign("ring", "circle.dashed", "3C3489", "Indigo ring", "Claim-ready: how many things have photo, receipt and serial."),
         sign("yellow", "clock.fill", "C9A100", "Yellow", "Due within 30 days."),
@@ -51,12 +50,13 @@ public enum Guide {
     ]
 
     public static let parts: [Part] = [
-        part("inventory", "Inventory", "list.bullet.rectangle.fill", "534AB7", picture: "inventory", [
-            Line("Every thing in one list; three tiles on top: Things, Worth today, Need a look."),
-            Line("Need a look opens Look after."),
-            Line("Search finds by name, brand, model, serial, spot, kind, shop, note, label or room."),
-            Line("Chips: All, By room, By kind or Lent out; each heading shows its count."),
-            Line("A row shows photo, name, room and spot, and value today in green."),
+        part("inventory", "Inventory", "list.bullet.rectangle.fill", "534AB7", picture: "guide-inventory", [
+            Line("A slim line on top shows how many things you have and what they are worth."),
+            Line("Type in \"Where is…?\" to see the matching things at once."),
+            Line("Amber \"need a look\" opens Look after; brown \"lent out\" opens what you lent."),
+            Line("Rooms are large cards; tap one to open the room."),
+            Line("Kinds are a list with counts; tap one to see its things."),
+            Line("\"All things A–Z\" at the bottom opens the full list."),
             Line("+ Add: Scan a thing, Room walk or Type it in."),
         ]),
         part("rooms", "Rooms", "house.fill", "185FA5", picture: "guide-rooms", circles: [Circle(1, x: 0.44, y: 0.212), Circle(2, x: 0.5, y: 0.38)], [

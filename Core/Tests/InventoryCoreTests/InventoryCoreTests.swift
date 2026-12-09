@@ -142,7 +142,7 @@ final class InventoryCoreTests: XCTestCase {
         d.rooms = [r]; d.things = [t]
         XCTAssertEqual(Insurance.list(d, today: "2026-12-09").groups.first?.room, "Kitchen")
         XCTAssertEqual(Guide.parts.filter { $0.lines.contains { $0.text.count > 120 } }.count, 0)
-        XCTAssertEqual(ChangeLog.entries.first?.version, "0.3")
+        XCTAssertEqual(ChangeLog.entries.first?.version, "0.4")
     }
 
     func testKindsNewestWinsAndSafeNumbers() {

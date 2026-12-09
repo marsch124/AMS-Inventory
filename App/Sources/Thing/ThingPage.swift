@@ -10,6 +10,8 @@ struct ThingPage: View {
     @EnvironmentObject var ui: UIState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    /// AMS Packing's lists and kits holding this thing; nil until looked up (or for a thing not saved yet).
+    @State private var packingLists: [String]?
     @State private var t: Thing
     let isNew: Bool
     @State private var photoPick: [PhotosPickerItem] = []
@@ -40,6 +42,8 @@ struct ThingPage: View {
             pickers(page)
         }
         .tint(Theme.tint(colour))
+        .task { packingLists = store.packingLists(t.id) }
+        .onReceive(store.$data) { _ in packingLists = store.packingLists(t.id) }   // iCloud brought Packing's lists in later
     }
 
     private var page: some View {
@@ -115,6 +119,11 @@ struct ThingPage: View {
         if let l = t.lent {
             Label("Lent to \(l.to) since \(Day.words(l.on))", systemImage: "person.2.fill")
                 .foregroundStyle(Theme.ink(Theme.lent, scheme)).accessibilityIdentifier("thing-lent-line")
+        }
+        // 0.2.1: which of AMS Packing's lists and kits the thing is on (the same thing, shared).
+        if let lists = packingLists {
+            Label(lists.isEmpty ? "Seen in Packing: on no packing list" : "Seen in Packing: " + lists.joined(separator: ", "), systemImage: "suitcase")
+                .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("thing-packing-line")
         }
     }
 

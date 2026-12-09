@@ -67,6 +67,7 @@ final class InventoryUITests: XCTestCase {
         app.buttons["thing-row-espresso-machine"].tap()
         let name = app.textFields["thing-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["thing-packing-line"].waitForExistence(timeout: 5), "no Seen in Packing line")
         name.tap(); name.typeText(" Pro")
         app.buttons["thing-save"].tap()
         XCTAssertTrue(app.buttons["thing-row-espresso-machine-pro"].waitForExistence(timeout: 5))

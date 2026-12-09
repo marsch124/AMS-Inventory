@@ -552,6 +552,11 @@ final class Store: ObservableObject {
     func thing(_ id: String) -> Thing? { data.thing(id) }
     /// Only for `-demo` runs: the sample with its drawn pictures.
     func replaceForDemo(_ d: InventoryData) { guard isTestRun else { return }; data = d; pushThings() }
+    /// The names of AMS Packing's lists and kits a saved thing is on; nil for a thing not in the database yet.
+    func packingLists(_ thingID: String) -> [String]? {
+        guard known[thingID] != nil else { return nil }
+        return packing?.listsHolding(thingID)
+    }
     /// Why a thing cannot be removed here (it is on a packing list or kit in AMS Packing), or nil.
     func cannotRemove(_ thingID: String) -> String? {
         let lists = packing?.listsHolding(thingID) ?? []

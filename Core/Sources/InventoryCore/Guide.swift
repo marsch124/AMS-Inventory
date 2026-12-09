@@ -41,6 +41,7 @@ public enum Guide {
         sign("green-money", "banknote", "2E8B57", "Green figure", "What a thing is worth today, in kronor."),
         sign("red", "exclamationmark.circle.fill", "C62F2F", "Red", "Overdue, or the time has ended."),
         sign("lent", "person.2.fill", "7A5C3E", "Two people, brown", "Lent out to someone."),
+        sign("packing", "suitcase", "5F5E5A", "Suitcase, grey", "Seen in Packing: the packing lists and kits a thing is on."),
         sign("gone", "archivebox", "6F6480", "Grey-purple word", "Gone: sold, given away, broken, lost or stolen."),
         sign("ring", "circle.dashed", "3C3489", "Indigo ring", "Claim-ready: how many things have photo, receipt and serial."),
         sign("yellow", "clock.fill", "C9A100", "Yellow", "Due within 30 days."),
@@ -70,6 +71,7 @@ public enum Guide {
         ]),
         part("thing", "A thing's page", "shippingbox", "185FA5", picture: "guide-thing", [
             Line("Photos at the top; the first one shows in lists."),
+            Line("Seen in Packing names the packing lists and kits the thing is on."),
             Line("Clean photo cuts the thing out of its background."),
             Line("Details: brand, model, serial, bought on, shop, price and warranty."),
             Line("Value today goes down 15 % a year, never under 10 %; type your own to change it."),

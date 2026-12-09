@@ -13,6 +13,12 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.2.1", date: "9 Dec 2026", new: [
+            "Seen in Packing: a thing's page has a new grey line with a suitcase under its name, for example \"Seen in Packing: Weekend away, Ski kit\".",
+            "It names every AMS Packing list and kit the thing is on, or says \"on no packing list\".",
+        ], changed: [
+            "AMS Packing 0.135 no longer has an Inventory tab: everything it did is here, on the same things.",
+        ], fixed: []),
         ChangeEntry(version: "0.2", date: "9 Dec 2026", new: [
             "One home: your things now live in the same iCloud database that AMS Packing uses.",
             "A thing made or changed here shows in Packing, and the other way round.",

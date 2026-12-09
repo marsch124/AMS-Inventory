@@ -140,3 +140,9 @@ A delivered thing in AMS Order Journey can be sent here: name, shop, price, boug
 14.11 Order Journey hand-overs (section 11) are written straight into the shared database.
 14.12 Settings shows "In AMS Packing's iCloud database" and the number of things.
 14.13 Test runs (-uiTesting, -demo) use an in-memory store and never touch iCloud. Debug builds use CloudKit's development environment; TestFlight builds use his real data.
+
+## 15. Seen in Packing (0.2.1)
+- A saved thing's page shows, under its name with the gone and lent lines, a grey line with an SF Symbol suitcase: "Seen in Packing: <names>" — every AMS Packing template (packing list) that has a membership with `itemId` = the thing's id, plus every kit whose `itemIds` holds it, names sorted, each once. With none: "Seen in Packing: on no packing list". A thing not yet in the database (a new thing before Save) shows no line.
+- Read once when the page opens (`Store.packingLists` → `PackingStore.listsHolding`), from the "memberships", "templates" and "kits" records; nothing is written. A membership whose template is missing reads as "a packing list".
+- The same lookup stops Remove (section 14).
+- AMS Packing 0.135 has no Inventory tab any more; its warranty, care and quarterly reminders are off, so only this app's Look after reminds.

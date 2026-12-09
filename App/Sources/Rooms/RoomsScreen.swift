@@ -47,12 +47,6 @@ struct RoomsScreen: View {
         Text("\(total.things) things · \(Money.kr(total.value))")
             .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink(Theme.rooms, scheme))
             .accessibilityIdentifier("rooms-total")
-        HStack(spacing: Theme.gap) {
-            Button { ui.scanning = true } label: { Label("Scan a thing", systemImage: "camera.viewfinder") }
-                .buttonStyle(MainButtonStyle(colour: Theme.scan)).accessibilityIdentifier("rooms-scan")
-            Button { ui.walking = true } label: { Label("Room walk", systemImage: "video") }
-                .buttonStyle(MainButtonStyle(colour: Theme.rooms)).accessibilityIdentifier("rooms-walk")
-        }
         if store.data.liveRooms.isEmpty {
             firstStart
         } else {
@@ -153,10 +147,10 @@ struct ThingRow: View {
     var body: some View {
         Button { ui.open(thing.id, store: store) } label: {
             HStack(spacing: 8) {
-                ThingImage(thing: thing, side: 40)
+                ThingImage(thing: thing, side: 50)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
-                        Text(thing.name).font(.body).foregroundStyle(.primary).lineLimit(1)
+                        Text(thing.name).font(.body.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
                         if thing.count > 1 { Text("× \(thing.count)").font(.subheadline).foregroundStyle(.secondary) }
                     }
                     let sub = showRoom ? [store.data.room(thing.room)?.name ?? "", thing.spot].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -174,7 +168,7 @@ struct ThingRow: View {
                     Text(Money.kr(v)).font(.subheadline).foregroundStyle(Theme.ink(Theme.money, scheme)).monospacedDigit()
                 }
             }
-            .padding(.vertical, 3).contentShape(Rectangle())
+            .padding(.vertical, 2).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("thing-row-\(thing.name.lowercased().replacingOccurrences(of: " ", with: "-"))")

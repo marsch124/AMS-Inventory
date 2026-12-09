@@ -198,7 +198,6 @@ struct PapersScreen: View {
     private var openBuy: [BuyLine] { store.data.liveBuy.filter { $0.done.isEmpty } }
 
     var body: some View {
-        NavigationStack {
             List {
                 Section {
                     Button { makePDF() } label: { Label("Insurance PDF", systemImage: "doc.richtext") }
@@ -207,9 +206,9 @@ struct PapersScreen: View {
                         .listRowBackground(Color.clear)
                         .accessibilityIdentifier("papers-insurance-pdf")
                     Button { makeCSV() } label: { rowLabel("Spreadsheet (CSV)", "tablecells") }
-                        .buttonStyle(.plain).listRowBackground(Theme.card(scheme)).accessibilityIdentifier("papers-csv")
+                        .buttonStyle(.plain).listRowBackground(Color.clear).accessibilityIdentifier("papers-csv")
                     NavigationLink { SnapshotsPage() } label: { rowLabel("Yearly snapshots", "calendar") }
-                        .listRowBackground(Theme.card(scheme)).accessibilityIdentifier("papers-snapshots")
+                        .listRowBackground(Color.clear).accessibilityIdentifier("papers-snapshots")
                 } header: { PartHeading(text: "For the insurance", colour: Theme.papers) }
 
                 Section {
@@ -223,13 +222,13 @@ struct PapersScreen: View {
                             Text(line.text).font(.subheadline)
                             Spacer(minLength: 0)
                         }
-                        .listRowBackground(Theme.card(scheme))
+                        .listRowBackground(Color.clear)
                         .swipeActions {
                             Button("Remove", role: .destructive) { store.remove(buyID: line.id) }.accessibilityIdentifier("buy-remove-\(line.id)")
                         }
                     }
                     HStack(spacing: 8) {
-                        IconBadge(symbol: "cart", colour: Theme.papers, size: 30)
+                        IconBadge(symbol: "cart", colour: Theme.papers, size: 44)
                         TextField("Add to To buy", text: $newBuy).font(.subheadline).focused($addFocus)
                             .submitLabel(.done).onSubmit(addBuy).accessibilityIdentifier("buy-field")
                         Button("Add", action: addBuy)
@@ -237,7 +236,7 @@ struct PapersScreen: View {
                             .tint(Theme.papers).disabled(newBuy.trimmingCharacters(in: .whitespaces).isEmpty)
                             .accessibilityIdentifier("buy-add")
                     }
-                    .listRowBackground(Theme.card(scheme))
+                    .listRowBackground(Color.clear)
                 } header: { PartHeading(text: "To buy", colour: Theme.papers) }
 
                 allPapers
@@ -245,15 +244,14 @@ struct PapersScreen: View {
             .environment(\.defaultMinListRowHeight, 10)
             .scrollContentBackground(.hidden)
             .background(Theme.page(scheme))
-            .navigationTitle("Papers")
+            .navigationTitle("Papers and insurance")
             .sheet(item: $share) { InvShareSheet(items: $0.urls) }
             .sheet(item: $viewing) { PaperSheet(paper: $0) }
-        }
     }
 
     private func rowLabel(_ text: String, _ symbol: String) -> some View {
         HStack(spacing: 10) {
-            IconBadge(symbol: symbol, colour: Theme.papers, size: 30)
+            IconBadge(symbol: symbol, colour: Theme.papers, size: 44)
             Text(text).font(.subheadline)
             Spacer(minLength: 0)
         }.contentShape(Rectangle())
@@ -271,13 +269,13 @@ struct PapersScreen: View {
                     ForEach(rows, id: \.1.id) { t, p in
                         Button { viewing = p } label: {
                             HStack(spacing: 10) {
-                                IconBadge(symbol: kind.symbol, colour: Theme.papers, size: 30)
+                                IconBadge(symbol: kind.symbol, colour: Theme.papers, size: 44)
                                 Text(t.name).font(.subheadline)
                                 Spacer(minLength: 0)
                                 Text(Day.words(p.at)).font(.caption).foregroundStyle(.secondary)
                             }.contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).listRowBackground(Theme.card(scheme))
+                        .buttonStyle(.plain).listRowBackground(Color.clear)
                         .accessibilityIdentifier("paper-row-\(p.id)")
                     }
                 } header: { PartHeading(text: kind.word + (kind == .other ? "" : "s"), colour: Theme.papers) }
@@ -373,7 +371,7 @@ struct SnapshotsPage: View {
             ForEach(files, id: \.self) { url in
                 ShareLink(item: url) {
                     HStack(spacing: 10) {
-                        IconBadge(symbol: url.pathExtension.lowercased() == "pdf" ? "doc.richtext" : "tablecells", colour: Theme.papers, size: 30)
+                        IconBadge(symbol: url.pathExtension.lowercased() == "pdf" ? "doc.richtext" : "tablecells", colour: Theme.papers, size: 44)
                         Text(url.lastPathComponent).font(.subheadline).foregroundStyle(.primary)
                         Spacer(minLength: 0)
                         if let d = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate {
@@ -382,7 +380,7 @@ struct SnapshotsPage: View {
                         Image(systemName: "square.and.arrow.up").font(.footnote).foregroundStyle(Theme.papers)
                     }
                 }
-                .listRowBackground(Theme.card(scheme))
+                .listRowBackground(Color.clear)
                 .accessibilityIdentifier("snapshot-\(url.lastPathComponent)")
             }
         }

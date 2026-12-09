@@ -15,9 +15,10 @@ extension Color {
 
 enum Theme {
     // The parts of the app, each with its own colour. No teal anywhere.
+    static let inventory = Color(hex: "534AB7")   // violet: Inventory, the first tab (0.3)
     static let rooms = Color(hex: "185FA5")       // blue: Rooms
     static let lookAfter = Color(hex: "BA7517")   // amber: Look after
-    static let papers = Color(hex: "534AB7")      // purple: Papers
+    static let papers = Color(hex: "BA7517")      // amber: Papers live under Look after since 0.3
     static let settings = Color(hex: "5F5E5A")    // grey: Settings headings and marks only
     static let settingsMain = Color(hex: "3C3489")// indigo: Settings' main buttons (a main button is never grey)
     static let scan = Color(hex: "D85A30")        // coral: Scan and the room walk
@@ -30,6 +31,17 @@ enum Theme {
     static let lent = Color(hex: "7A5C3E")        // brown: lent out
     static let other = Color(hex: "5F5E5A")       // grey: "not the same" (look-alikes)
     static let warn = Color(hex: "B5307A")        // magenta: something went wrong (not "overdue")
+
+    /// Each kind of thing has its own colour for its large sign (0.3). No teal.
+    static func kind(_ k: String) -> Color {
+        switch k {
+        case "Electronics": Color(hex: "185FA5"); case "Appliances": Color(hex: "3B6D11"); case "Furniture": Color(hex: "854F0B")
+        case "Kitchen": Color(hex: "D85A30"); case "Tools": Color(hex: "5F5E5A"); case "Sport": Color(hex: "C62F2F")
+        case "Clothes": Color(hex: "993556"); case "Books and media": Color(hex: "534AB7"); case "Decor": Color(hex: "D4537E")
+        case "Garden": Color(hex: "639922"); case "Vehicle": Color(hex: "0C447C"); case "Jewellery": Color(hex: "BA7517")
+        default: Color(hex: "7F77DD")
+        }
+    }
 
     // Tight spacing everywhere.
     static let edge: CGFloat = 8

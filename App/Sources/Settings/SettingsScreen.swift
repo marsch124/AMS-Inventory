@@ -155,7 +155,7 @@ struct PackingPreviewSheet: View {
         store.saveNow()
         let proved = PackingMove.proves(preview, store.data)
         dismiss()
-        ui.tab = .rooms
+        ui.tab = .inventory
         ui.say(proved ? "\(result.added) things and \(result.roomsMade) rooms brought in. All checked."
                       : "Brought in, but the check found a thing missing. Nothing was removed: try again.",
                colour: proved ? Theme.done : Theme.warn)
@@ -267,9 +267,9 @@ enum HandoffInbox {
             let (t, files) = h.thing()
             if let have = store.data.liveThings.first(where: { $0.from == t.from && !h.orderNo.isEmpty }) {
                 board.items = []
-                ui.tab = .rooms; ui.open(have.id, store: store); ui.say("\(have.name) is already here.")
+                ui.tab = .inventory; ui.open(have.id, store: store); ui.say("\(have.name) is already here.")
             } else {
-                ui.tab = .rooms; ui.startNew(t, files: files, store: store); ui.handoffBoard = name
+                ui.tab = .inventory; ui.startNew(t, files: files, store: store); ui.handoffBoard = name
                 ui.say("From AMS Order Journey: pick the room, then Save.")
             }
             return

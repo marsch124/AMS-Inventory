@@ -47,8 +47,8 @@ extension Notification.Name {
 /// What the screens share: the tab, the thing being made or changed, the toast.
 @MainActor
 final class UIState: ObservableObject {
-    enum Tab: Hashable { case rooms, lookAfter, papers, settings }
-    @Published var tab: Tab = .rooms
+    enum Tab: Hashable { case inventory, rooms, lookAfter, settings }
+    @Published var tab: Tab = .inventory
     /// A thing open on its page (new or changed).
     @Published var editing: ThingDraft?
     /// The Order Journey hand-over waiting for its thing to be saved; cleared only after Save, so Cancel loses nothing.
@@ -91,7 +91,7 @@ final class UIState: ObservableObject {
     /// A label link, a hand-over from Order Journey, or a file opened with the app.
     func incoming(_ url: URL, store: Store) {
         if let code = Labels.code(from: url) {
-            if let t = store.data.liveThings.first(where: { $0.labelCode.uppercased() == code }) { tab = .rooms; open(t.id, store: store) }
+            if let t = store.data.liveThings.first(where: { $0.labelCode.uppercased() == code }) { tab = .inventory; open(t.id, store: store) }
             else { say("No thing has the label \(code).", colour: Theme.warn) }
             return
         }
@@ -113,13 +113,13 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $ui.tab) {
+            Tab("Inventory", systemImage: "list.bullet.rectangle.fill", value: UIState.Tab.inventory) { InventoryScreen() }
+                .accessibilityIdentifier("tab-inventory")
             Tab("Rooms", systemImage: "house.fill", value: UIState.Tab.rooms) { RoomsScreen() }
                 .accessibilityIdentifier("tab-rooms")
             Tab("Look after", systemImage: "wrench.and.screwdriver.fill", value: UIState.Tab.lookAfter) { LookAfterScreen() }
                 .badge(LookAfter.items(store.data, days: 0).count)
                 .accessibilityIdentifier("tab-lookafter")
-            Tab("Papers", systemImage: "doc.text.fill", value: UIState.Tab.papers) { PapersScreen() }
-                .accessibilityIdentifier("tab-papers")
             Tab("Settings", systemImage: "gearshape.fill", value: UIState.Tab.settings) { SettingsScreen() }
                 .accessibilityIdentifier("tab-settings")
         }
@@ -130,7 +130,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $ui.walking) { RoomWalkScreen() }
     }
     private var tabColour: Color {
-        switch ui.tab { case .rooms: Theme.rooms; case .lookAfter: Theme.lookAfter; case .papers: Theme.papers; case .settings: Theme.settingsMain }
+        switch ui.tab { case .inventory: Theme.inventory; case .rooms: Theme.rooms; case .lookAfter: Theme.lookAfter; case .settings: Theme.settingsMain }
     }
 }
 

@@ -13,6 +13,23 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.3", date: "9 Dec 2026", new: [
+            "A new first tab, Inventory (violet): every one of your things in one list. Before, the app had no page that listed them all.",
+            "Three tiles on top: Things (how many), Worth today (in kronor, green) and Need a look (how many Look after items are due today or late). Tap Need a look to open Look after.",
+            "One search box, \"Search 433 things\", finds by name, brand, model, serial number, spot, kind, shop, note, label code and room name.",
+            "Four chips: All (A to Z with a letter heading), By room (a heading in each room's colour, \"No room yet\" last), By kind (\"No kind yet\" last) and Lent out.",
+            "Every heading shows how many things are under it.",
+            "Friendlier, with fewer boxes: lists sit straight on the page, and every sign is large. A thing without a photo shows its kind's sign, white on the kind's own colour (electronics blue, kitchen coral, furniture brown and so on).",
+            "The three totals are large signs with the figure under them, not boxes. Look after and Papers lost their boxes too, and their signs are larger (44 points, were 30-34).",
+            "Every row shows the photo, the name, the room and spot, the value today in green and a lent mark when it is lent out.",
+            "The + Add menu at the top right holds Scan a thing, Room walk and Type it in.",
+            "The row \"Papers and insurance\" at the top of Look after opens the Papers page.",
+        ], changed: [
+            "The tabs are now Inventory, Rooms, Look after and Settings (four, as before). Papers is no longer a tab.",
+            "Papers and insurance is the same page as before: insurance PDF, CSV, yearly snapshots, To buy and all papers. Its colour is now Look after's amber instead of purple. Violet now means Inventory.",
+            "Rooms no longer has the Scan a thing and Room walk buttons; they are in + Add on the Inventory tab.",
+            "A label link or a thing handed over from another app now opens on the Inventory tab.",
+        ], fixed: []),
         ChangeEntry(version: "0.2.1", date: "9 Dec 2026", new: [
             "Seen in Packing: a thing's page has a new grey line with a suitcase under its name, for example \"Seen in Packing: Weekend away, Ski kit\".",
             "It names every AMS Packing list and kit the thing is on, or says \"on no packing list\".",

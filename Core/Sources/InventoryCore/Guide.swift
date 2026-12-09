@@ -34,14 +34,15 @@ public enum Guide {
     }
 
     public static let signs: [Sign] = [
+        sign("violet", "list.bullet.rectangle.fill", "534AB7", "Violet", "Inventory: every thing in one list."),
         sign("blue", "house.fill", "185FA5", "Blue", "Rooms: your rooms and things."),
-        sign("amber", "wrench.and.screwdriver.fill", "BA7517", "Amber", "Look after: care, warranty and parts."),
-        sign("purple", "doc.text.fill", "534AB7", "Purple", "Papers: receipts, manuals and the insurance PDF."),
+        sign("amber", "wrench.and.screwdriver.fill", "BA7517", "Amber", "Look after: care, warranty, parts and the Papers page."),
         sign("coral", "camera.viewfinder", "D85A30", "Coral", "Scan and the room walk: the camera."),
         sign("green-money", "banknote", "2E8B57", "Green figure", "What a thing is worth today, in kronor."),
         sign("red", "exclamationmark.circle.fill", "C62F2F", "Red", "Overdue, or the time has ended."),
         sign("lent", "person.2.fill", "7A5C3E", "Two people, brown", "Lent out to someone."),
         sign("packing", "suitcase", "5F5E5A", "Suitcase, grey", "Seen in Packing: the packing lists and kits a thing is on."),
+        sign("chips", "line.3.horizontal.decrease.circle", "534AB7", "Chips on Inventory", "All, By room, By kind and Lent out: how the list is grouped. The filled one is on."),
         sign("gone", "archivebox", "6F6480", "Grey-purple word", "Gone: sold, given away, broken, lost or stolen."),
         sign("ring", "circle.dashed", "3C3489", "Indigo ring", "Claim-ready: how many things have photo, receipt and serial."),
         sign("yellow", "clock.fill", "C9A100", "Yellow", "Due within 30 days."),
@@ -50,21 +51,28 @@ public enum Guide {
     ]
 
     public static let parts: [Part] = [
-        part("rooms", "Rooms", "house.fill", "185FA5", picture: "guide-rooms", circles: [Circle(1, x: 0.44, y: 0.212), Circle(2, x: 0.5, y: 0.256), Circle(3, x: 0.5, y: 0.38)], [
+        part("inventory", "Inventory", "list.bullet.rectangle.fill", "534AB7", picture: "inventory", [
+            Line("Every thing in one list; three tiles on top: Things, Worth today, Need a look."),
+            Line("Need a look opens Look after."),
+            Line("Search finds by name, brand, model, serial, spot, kind, shop, note, label or room."),
+            Line("Chips: All, By room, By kind or Lent out; each heading shows its count."),
+            Line("A row shows photo, name, room and spot, and value today in green."),
+            Line("+ Add: Scan a thing, Room walk or Type it in."),
+        ]),
+        part("rooms", "Rooms", "house.fill", "185FA5", picture: "guide-rooms", circles: [Circle(1, x: 0.44, y: 0.212), Circle(2, x: 0.5, y: 0.38)], [
             Line("The top line counts your things and what they are worth today.", number: 1),
-            Line("Scan a thing opens the camera; Room walk films a whole room.", number: 2),
-            Line("Each room is a tile with its photo, name and how many things.", number: 3),
+            Line("Each room is a tile with its photo, name and how many things.", number: 2),
             Line("Tap a room to see its things by spot."),
             Line("+ Room adds a room; touch and hold a tile to change it."),
             Line("Search at the top finds a thing by name, brand, serial or spot."),
         ]),
-        part("scan", "Scan a thing", "camera.viewfinder", "D85A30", picture: "guide-scan", [
+        part("scan", "Scan a thing (+ Add)", "camera.viewfinder", "D85A30", picture: "guide-scan", [
             Line("Take a photo; the iPhone guesses the name and kind on its own."),
             Line("It also reads a serial number, a model or a barcode on a label."),
             Line("A photo of a receipt fills in the shop, the day and the price."),
             Line("Use this opens the new thing; pick its room, then Save."),
         ]),
-        part("walk", "Room walk", "video", "D85A30", [
+        part("walk", "Room walk (+ Add)", "video", "D85A30", [
             Line("Pick the room, then film it slowly for up to a minute."),
             Line("The app shows what it saw, one card at a time."),
             Line("Keep adds the thing to the room at once; Skip leaves it out."),
@@ -87,7 +95,7 @@ public enum Guide {
         part("care", "Care and spare parts", "wrench.and.screwdriver", "BA7517", [
             Line("Care: what to do and how often, such as Descale every 2 months."),
             Line("Done today starts the time again."),
-            Line("Spare parts: Put on To buy adds it to the list in Papers."),
+            Line("Spare parts: Put on To buy adds it to the To buy list."),
         ]),
         part("more", "More on a thing", "ellipsis.circle", "185FA5", [
             Line("Gone: sold, given away, broken, lost or stolen, with the day."),
@@ -102,8 +110,10 @@ public enum Guide {
             Line("Care, warranty ends, 3-year complaint right ends, parts, lent out and the quarterly check."),
             Line("Claim-ready shows which things miss a photo, receipt or serial number."),
             Line("A reminder comes at 9:00 on the day."),
+            Line("The top row, Papers and insurance, opens the Papers page."),
         ]),
-        part("papers", "Papers", "doc.text.fill", "534AB7", picture: "guide-papers", [
+        part("papers", "Papers and insurance", "doc.text.fill", "BA7517", picture: "guide-papers", [
+            Line("Open it from the top row of Look after."),
             Line("Insurance PDF lists every room with photos, prices and value today."),
             Line("A yearly snapshot is saved on 1 January as proof of what you owned."),
             Line("To buy holds your spare parts; tick one when bought."),

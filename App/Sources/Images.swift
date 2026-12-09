@@ -29,12 +29,13 @@ struct ThingImage: View {
     var body: some View {
         let name = thing.cutout.isEmpty ? (thing.photos.first ?? "") : thing.cutout
         ZStack {
-            RoundedRectangle(cornerRadius: side * 0.22, style: .continuous).fill(Color.secondary.opacity(0.12))
+            // No photo yet: the kind's sign, white on the kind's own colour (0.3: friendly, large).
+            RoundedRectangle(cornerRadius: side * 0.22, style: .continuous).fill(Theme.kind(thing.kind))
             if !name.isEmpty, let ui = FileCache.shared.image(name, store: store, side: side) {
                 Image(uiImage: ui).resizable().scaledToFill().frame(width: side, height: side).clipped()
                     .clipShape(RoundedRectangle(cornerRadius: side * 0.22, style: .continuous))
             } else {
-                Image(systemName: Kinds.symbol(thing.kind)).font(.system(size: side * 0.42)).foregroundStyle(.secondary)
+                Image(systemName: Kinds.symbol(thing.kind)).font(.system(size: side * 0.48, weight: .semibold)).foregroundStyle(.white)
             }
         }
         .frame(width: side, height: side)

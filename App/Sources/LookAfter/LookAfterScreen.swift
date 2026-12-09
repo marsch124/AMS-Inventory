@@ -25,7 +25,17 @@ struct LookAfterScreen: View {
         ].filter { !$0.rows.isEmpty }
         NavigationStack {
             List {
-                claimCard.listRowBackground(Theme.card(scheme))
+                claimCard.listRowBackground(Color.clear)
+                NavigationLink { PapersScreen() } label: {
+                    HStack(spacing: 10) {
+                        IconBadge(symbol: "doc.text.fill", colour: Theme.papers, size: 44)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Papers and insurance").font(.headline)
+                            Text("Receipts, manuals, the insurance PDF, To buy").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .listRowBackground(Color.clear).accessibilityIdentifier("lookafter-papers")
                 if groups.isEmpty {
                     Text("Nothing needs you in the next 30 days.")
                         .font(.subheadline).foregroundStyle(.secondary)
@@ -34,14 +44,14 @@ struct LookAfterScreen: View {
                 ForEach(groups, id: \.title) { g in
                     Section {
                         ForEach(g.rows, id: \.item.id) { row in
-                            itemRow(row.item, n: row.n, today: today).listRowBackground(Theme.card(scheme))
+                            itemRow(row.item, n: row.n, today: today).listRowBackground(Color.clear)
                         }
                     } header: {
                         PartHeading(text: g.title, colour: g.colour)
                     }
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .environment(\.defaultMinListRowHeight, 10)
             .scrollContentBackground(.hidden)
             .background(Theme.page(scheme))
@@ -97,7 +107,7 @@ struct LookAfterScreen: View {
         HStack(spacing: 8) {
             Button { rowTapped(item) } label: {
                 HStack(spacing: 10) {
-                    IconBadge(symbol: item.kind.symbol, colour: Theme.lookAfter, size: 34)
+                    IconBadge(symbol: item.kind.symbol, colour: Theme.lookAfter, size: 44)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(item.text).font(.subheadline).multilineTextAlignment(.leading)
                         Text(dayWords(item.day, today: today)).font(.caption)
@@ -188,7 +198,7 @@ struct ClaimReadyPage: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .listRowBackground(Theme.card(scheme))
+                .listRowBackground(Color.clear)
                 .accessibilityIdentifier("claimready-row-\(n)")
             }
         }
@@ -230,7 +240,7 @@ struct QuarterlyCheckPage: View {
                         .font(.caption.weight(.semibold)).buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.small)
                         .tint(Theme.lookAfter).accessibilityIdentifier("check-still-\(n)")
                 }
-                .listRowBackground(Theme.card(scheme))
+                .listRowBackground(Color.clear)
             }
         }
         .environment(\.defaultMinListRowHeight, 10)

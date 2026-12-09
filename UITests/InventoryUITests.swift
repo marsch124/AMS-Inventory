@@ -16,8 +16,25 @@ final class InventoryUITests: XCTestCase {
         try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name + ".png"))
     }
 
+    /// 0.3: the Inventory tab opens first — totals, the four ways to show, every thing in one list.
+    func testInventoryTabListsEveryThing() {
+        app.launch()
+        let things = app.descendants(matching: .any)["inventory-total-things"]
+        XCTAssertTrue(things.waitForExistence(timeout: 10), "Inventory is not the first tab")
+        XCTAssertTrue(app.descendants(matching: .any)["inventory-total-worth"].exists)
+        XCTAssertTrue(app.buttons["thing-row-espresso-machine"].waitForExistence(timeout: 5), "a thing is not in the list")
+        shot("inventory")
+        for k in ["room", "kind", "lent", "all"] {
+            app.buttons["inventory-show-\(k)"].tap(); sleep(1); shot("inventory-\(k)")
+        }
+        app.buttons["inventory-add"].tap()
+        XCTAssertTrue(app.buttons["inventory-add-scan"].waitForExistence(timeout: 5), "+ Add has no Scan")
+        shot("inventory-add")
+    }
+
     func testEveryTabAndAThingsPage() {
         app.launch()
+        app.tabBars.buttons["Rooms"].tap()
         XCTAssertTrue(app.staticTexts["rooms-total"].waitForExistence(timeout: 10))
         shot("rooms")
         app.buttons["room-tile-0"].tap()
@@ -33,8 +50,9 @@ final class InventoryUITests: XCTestCase {
 
         app.tabBars.buttons["Look after"].tap()
         sleep(1); shot("lookafter")
-        app.tabBars.buttons["Papers"].tap()
+        app.buttons["lookafter-papers"].tap()
         sleep(1); shot("papers")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.tabBars.buttons["Settings"].tap()
         sleep(1); shot("settings")
         for _ in 0..<4 { app.swipeUp() }
@@ -46,15 +64,17 @@ final class InventoryUITests: XCTestCase {
 
     func testScanAndRoomWalk() {
         app.launch()
-        XCTAssertTrue(app.staticTexts["rooms-total"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["inventory-add"].waitForExistence(timeout: 10))
         sleep(2)
-        app.buttons["rooms-scan"].tap()
+        app.buttons["inventory-add"].tap()
+        app.buttons["inventory-add-scan"].tap()
         sleep(2); shot("scan")
         if !app.buttons["scan-cancel"].waitForExistence(timeout: 5) { print("TREE", app.debugDescription) }
         XCTAssertTrue(app.buttons["scan-cancel"].exists)
         shot("scan")
         app.buttons["scan-cancel"].tap()
-        app.buttons["rooms-walk"].tap()
+        app.buttons["inventory-add"].tap()
+        app.buttons["inventory-add-walk"].tap()
         XCTAssertTrue(app.buttons["walk-cancel"].waitForExistence(timeout: 5))
         shot("walk")
     }
@@ -62,8 +82,7 @@ final class InventoryUITests: XCTestCase {
     /// 0.2 "one home": a change saved on a thing's page goes into the shared (here: in-memory) database and comes back.
     func testSavedThingComesBackFromTheSharedDatabase() {
         app.launch()
-        XCTAssertTrue(app.staticTexts["rooms-total"].waitForExistence(timeout: 10))
-        app.buttons["room-tile-0"].tap()
+        XCTAssertTrue(app.buttons["thing-row-espresso-machine"].waitForExistence(timeout: 10))
         app.buttons["thing-row-espresso-machine"].tap()
         let name = app.textFields["thing-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -71,7 +90,6 @@ final class InventoryUITests: XCTestCase {
         name.tap(); name.typeText(" Pro")
         app.buttons["thing-save"].tap()
         XCTAssertTrue(app.buttons["thing-row-espresso-machine-pro"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["settings-home"].waitForExistence(timeout: 5))
         shot("settings-home")

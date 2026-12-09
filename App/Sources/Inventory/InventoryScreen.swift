@@ -21,6 +21,7 @@ struct InventoryScreen: View {
                     Label(note, systemImage: "icloud").font(.footnote).foregroundStyle(.secondary)
                         .accessibilityIdentifier("storage-notice").plainRow()
                 }
+                SearchField(text: $search, prompt: "Where is\u{2026}?", id: "inventory-search").plainRow(top: 4)
                 if store.data.owned.isEmpty {
                     empty.plainRow()
                 } else if !query.isEmpty {
@@ -34,7 +35,6 @@ struct InventoryScreen: View {
             .scrollContentBackground(.hidden)
             .background(Theme.page(scheme))
             .navigationTitle("Inventory")
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Where is\u{2026}?")
             .navigationDestination(for: RoomLink.self) { RoomScreen(link: $0) }
             .navigationDestination(for: ThingsLink.self) { ThingsScreen(link: $0) }
             .toolbar {

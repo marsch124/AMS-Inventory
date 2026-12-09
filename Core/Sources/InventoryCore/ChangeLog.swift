@@ -13,6 +13,11 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.4.1", date: "9 Dec 2026", new: [], changed: [
+            "The search boxes on Inventory (\"Where is…?\") and Rooms are now plain boxes at the top of the page, with a cross to clear them.",
+        ], fixed: [
+            "On the Mac the app closed as soon as you typed in a search box. It now searches normally.",
+        ]),
         ChangeEntry(version: "0.4", date: "9 Dec 2026", new: [
             "A new app icon: a warm coral background (light at the top, a little darker at the bottom) with a white line drawing of a shelf holding two books, a mug and a round thing. It replaces the indigo house with a tag.",
             "The Inventory tab opens calmly: a slim line on top, for example \"437 things · worth 26 696 kr\", instead of a list of hundreds of things.",

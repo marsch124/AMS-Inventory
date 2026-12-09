@@ -17,6 +17,7 @@ struct RoomsScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.gap + 2) {
+                    SearchField(text: $search, prompt: "Find a thing, brand or serial", id: "rooms-search")
                     if let note = store.storageNotice {
                         Label(note, systemImage: "icloud").font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("storage-notice")
                     }
@@ -26,7 +27,6 @@ struct RoomsScreen: View {
             }
             .background(Theme.page(scheme))
             .navigationTitle("Rooms")
-            .searchable(text: $search, prompt: "Find a thing, brand or serial")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { editRoom = Room(name: "", colour: StarterRooms.colours[store.data.liveRooms.count % StarterRooms.colours.count],

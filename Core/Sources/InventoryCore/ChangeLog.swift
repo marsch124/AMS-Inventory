@@ -18,7 +18,7 @@ public enum ChangeLog {
             "Three tiles on top: Things (how many), Worth today (in kronor, green) and Need a look (how many Look after items are due today or late). Tap Need a look to open Look after.",
             "One search box, \"Search 433 things\", finds by name, brand, model, serial number, spot, kind, shop, note, label code and room name.",
             "Four chips: All (A to Z with a letter heading), By room (a heading in each room's colour, \"No room yet\" last), By kind (\"No kind yet\" last) and Lent out.",
-            "Every heading shows how many things are under it.",
+            "Every heading shows how many pieces are under it, counted the same way as the Things total on top (3 chairs count as 3).",
             "Friendlier, with fewer boxes: lists sit straight on the page, and every sign is large. A thing without a photo shows its kind's sign, white on the kind's own colour (electronics blue, kitchen coral, furniture brown and so on).",
             "The three totals are large signs with the figure under them, not boxes. Look after and Papers lost their boxes too, and their signs are larger (44 points, were 30-34).",
             "Every row shows the photo, the name, the room and spot, the value today in green and a lent mark when it is lent out.",

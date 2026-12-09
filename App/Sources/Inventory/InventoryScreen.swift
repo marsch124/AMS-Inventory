@@ -41,7 +41,7 @@ struct InventoryScreen: View {
                         .font(.subheadline).foregroundStyle(.secondary).listRowBackground(Color.clear)
                         .accessibilityIdentifier("inventory-none")
                 } else {
-                    ForEach(groups(found), id: \.title) { g in
+                    ForEach(groups(found), id: \.id) { g in
                         Section {
                             ForEach(g.things) { ThingRow(thing: $0, showRoom: show != .room) }
                                 .listRowBackground(Color.clear)
@@ -50,7 +50,7 @@ struct InventoryScreen: View {
                             HStack(spacing: 8) {
                                 if let sym = g.symbol { IconBadge(symbol: sym, colour: g.colour, size: 26) }
                                 PartHeading(text: g.title, colour: g.colour)
-                                Text("\(g.things.count)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                                Text("\(g.things.reduce(0) { $0 + $1.count })").font(.subheadline.weight(.semibold)).monospacedDigit()
                                     .foregroundStyle(Theme.ink(g.colour, scheme))
                             }
                         }
@@ -62,7 +62,7 @@ struct InventoryScreen: View {
             .scrollContentBackground(.hidden)
             .background(Theme.page(scheme))
             .navigationTitle("Inventory")
-            .searchable(text: $search, prompt: "Search \(store.data.owned.count) things")
+            .searchable(text: $search, prompt: "Search \(Value.total(store.data.owned, rates: rates).things) things")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -140,7 +140,7 @@ struct InventoryScreen: View {
         return list.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    private struct Group { var title: String; var colour: Color; var things: [Thing]; var symbol: String? = nil }
+    private struct Group { var id: String { key ?? title }; var key: String? = nil; var title: String; var colour: Color; var things: [Thing]; var symbol: String? = nil }
 
     private func groups(_ things: [Thing]) -> [Group] {
         switch show {
@@ -155,7 +155,7 @@ struct InventoryScreen: View {
         case .room:
             var out = store.data.liveRooms.compactMap { r -> Group? in
                 let ts = things.filter { $0.room == r.id }
-                return ts.isEmpty ? nil : Group(title: r.name, colour: Color(hex: r.colour), things: ts, symbol: r.symbol)
+                return ts.isEmpty ? nil : Group(key: r.id, title: r.name, colour: Color(hex: r.colour), things: ts, symbol: r.symbol)
             }
             let loose = things.filter { $0.room.isEmpty || store.data.room($0.room) == nil }
             if !loose.isEmpty { out.append(Group(title: "No room yet", colour: Theme.settings, things: loose, symbol: "questionmark.square.dashed")) }

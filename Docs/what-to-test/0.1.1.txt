@@ -1,0 +1,17 @@
+AMS Inventory 0.1 — first version. Your things, room by room.
+
+iPhone:
+- Rooms: tap "Start with the usual rooms", then Scan a thing — take a photo; it guesses name and kind. Pick the room, Save.
+- Scan a receipt: shop, day and price fill in.
+- Room walk: pick a room and film it slowly; tick what it found.
+- A thing's page: serial Scan, warranty, papers, care, spare parts; More for Gone, Lent, Sell ad, Claim letter, QR label.
+- Look after: claim-ready ring, what is due, Done today.
+- Papers: Insurance PDF, yearly snapshot, To buy list.
+
+Mac (iPad edition):
+- Same data through iCloud; Escape is Cancel.
+
+Moving from AMS Packing (when you are home):
+- In Packing: Settings, Save a backup. In Inventory: Settings, Bring in from AMS Packing, pick that file.
+
+0.1.1: Bring in from AMS Packing splits places into room + spot (Hallway closet 1 = Hallway, spot Closet 1).

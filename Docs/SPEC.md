@@ -112,6 +112,8 @@ A delivered thing in AMS Order Journey can be sent here: name, shop, price, boug
 - extra.parts → parts
 - extra.gone → gone; extra.lent → lent
 - extra.lookedAt → lookedAt; extra.labelCode → labelCode; extra.notSame → notSame
+12.3a Packing names a place in one go. `PlaceSplit` turns it into a room and a spot when the name starts with a known room (Living room, Shower room/Shower, Bedroom, Hallway, Kitchen, Basement, Toilet, Bathroom, Utility room, Garage), whole word only; the rest, trimmed of " -/–:," and with a capital first letter, is the spot and joins the room's spots. Any other name stays a room of its own. A thing's own Packing spot wins over the split one.
+
 12.4 Travel-only fields (what Packing uses for trips) are kept untouched in the thing's `extra` under "packing".
 12.5 The Imports list records when, from where, and how many things, rooms and files came in, and how many were already here.
 

@@ -152,4 +152,13 @@ final class InventoryCoreTests: XCTestCase {
         XCTAssertEqual(InventoryData.merged(b, a).kinds, ["A"])
         XCTAssertNil(Int(safe: .nan)); XCTAssertNil(Int(safe: 1e300)); XCTAssertEqual(Int(safe: 3.7), 3)
     }
+
+    func testPackingPlacesSplitIntoRoomAndSpot() {
+        XCTAssertTrue(PlaceSplit.split("Hallway closet 1") == ("Hallway", "Closet 1"))
+        XCTAssertTrue(PlaceSplit.split("Basement / cellar") == ("Basement", "Cellar"))
+        XCTAssertTrue(PlaceSplit.split("Living room - Höga Malmen") == ("Living room", "Höga Malmen"))
+        XCTAssertTrue(PlaceSplit.split("Shower shelf") == ("Shower room", "Shelf"))
+        XCTAssertTrue(PlaceSplit.split("Kitchen") == ("Kitchen", ""))
+        XCTAssertTrue(PlaceSplit.split("Golf bag") == ("Golf bag", ""))
+    }
 }

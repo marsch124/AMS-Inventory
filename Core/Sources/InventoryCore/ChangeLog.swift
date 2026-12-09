@@ -13,6 +13,10 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.1.1", date: "9 Dec 2026", new: [], changed: [
+            "Bring in from AMS Packing now splits Packing's places into a room and a spot. \"Hallway closet 1\" becomes the room Hallway with the spot Closet 1, so a trial with a real Packing list gave 15 rooms instead of 34.",
+            "Places that start with no known room, such as Golf bag or Swim Bag, stay rooms of their own.",
+        ], fixed: []),
         ChangeEntry(version: "0.1", date: "9 Dec 2026", new: [
             "AMS Inventory is new. It takes over the Inventory part of AMS Packing and works on iPhone, iPad and the Mac (as the iPad app).",
             "Four tabs, each with its own colour: Rooms in blue, Look after in amber, Papers in purple and Settings in grey.",

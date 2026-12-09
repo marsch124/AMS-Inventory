@@ -107,6 +107,7 @@ public enum Guide {
         ]),
         part("settings", "Settings", "gearshape.fill", "5F5E5A", picture: "guide-settings", [
             Line("Bring in from AMS Packing reads a Packing backup with everything in it."),
+            Line("Packing's places become a room and a spot: Hallway closet 1 is Hallway, spot Closet 1."),
             Line("Rooms and Kinds change your lists; drag to arrange."),
             Line("Save a backup and Safety copies keep your things safe."),
             Line("The version number is at the bottom."),

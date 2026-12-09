@@ -167,7 +167,9 @@ public enum PackingMove {
         var byName: [String: String] = [:]
         for r in d.liveRooms { byName[r.name.lowercased()] = r.id }
         var rank = (d.liveRooms.map(\.rank).max() ?? -1) + 1
-        for name in p.roomNames where byName[name.lowercased()] == nil {
+        // Packing names a place in one go ("Hallway closet 1"); here it is a room ("Hallway") and a spot ("Closet 1").
+        let names = Array(Set(p.roomNames.map { PlaceSplit.split($0).room })).sorted()
+        for name in names where byName[name.lowercased()] == nil {
             let look = StarterRooms.look(for: name, index: rank)
             let r = Room(name: name, colour: look.colour, symbol: look.symbol, rank: rank, now: now)
             d.rooms.append(r); byName[name.lowercased()] = r.id; rank += 1; made += 1
@@ -176,8 +178,13 @@ public enum PackingMove {
         var added = 0, here = 0
         for var t in p.things {
             if have.contains(t.id) { here += 1; continue }
-            t.room = byName[roomName(t).lowercased()] ?? ""
+            let place = PlaceSplit.split(roomName(t))
+            t.room = byName[place.room.lowercased()] ?? ""
+            if t.spot.isEmpty { t.spot = place.spot }
             t.extra["room"] = nil
+            if !t.spot.isEmpty, let i = d.rooms.firstIndex(where: { $0.id == t.room }), !d.rooms[i].spots.contains(t.spot) {
+                d.rooms[i].spots.append(t.spot)
+            }
             t.meta = Meta(now: now)
             d.things.append(t); added += 1
         }
@@ -299,5 +306,33 @@ public enum DataGuard {
                          t.gone.map { "\($0.how.word) \($0.on)" } ?? ""].map(q).joined(separator: ";"))
         }
         return rows.joined(separator: "\n") + "\n"
+    }
+}
+
+
+/// Splits one of Packing's place names into a room and a spot inside it.
+/// "Hallway closet 1" → Hallway / Closet 1 · "Basement / cellar" → Basement / Cellar · "Kitchen" → Kitchen / "" ·
+/// a name that starts with no known room ("Golf bag") stays a room of its own.
+public enum PlaceSplit {
+    /// Known rooms: the words a name may start with, and the room they mean. Longest first.
+    static let rooms: [(String, String)] = [
+        ("living room", "Living room"), ("shower room", "Shower room"), ("shower", "Shower room"),
+        ("bedroom", "Bedroom"), ("hallway", "Hallway"), ("kitchen", "Kitchen"), ("basement", "Basement"),
+        ("toilet", "Toilet"), ("bathroom", "Bathroom"), ("utility room", "Utility room"), ("garage", "Garage"),
+    ]
+    public static func split(_ name: String) -> (room: String, spot: String) {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty else { return ("", "") }
+        let low = n.lowercased()
+        for (word, room) in rooms where low.hasPrefix(word) {
+            let after = low.index(low.startIndex, offsetBy: word.count)
+            // Whole words only: "Hallwayish" is not Hallway.
+            if after < low.endIndex, let c = low[after...].first, c.isLetter { continue }
+            var rest = String(n[n.index(n.startIndex, offsetBy: word.count)...])
+            rest = rest.trimmingCharacters(in: CharacterSet(charactersIn: " -/–:,"))
+            guard let first = rest.first else { return (room, "") }
+            return (room, first.uppercased() + rest.dropFirst())
+        }
+        return (n, "")
     }
 }

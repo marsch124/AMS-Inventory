@@ -13,6 +13,11 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.6", date: "9 Dec 2026", new: [
+            "Give kinds: a violet button on top, \"Give all suggested kinds (N)\", gives every thing whose name points to a kind that kind in one go, after asking once. The page then goes on with the things that had no suggestion.",
+            "After that, a line says how many were given, with Undo: it takes all of them back to no kind and puts them back on the page.",
+            "Give kinds: a \"+ New kind\" button after the kinds. Type a name, tap \"Add and give\": the kind joins your kinds (as in Settings › Kinds) and goes to the thing on screen.",
+        ], changed: [], fixed: []),
         ChangeEntry(version: "0.5", date: "9 Dec 2026", new: [
             "Give kinds: under Kinds on the Inventory page, a violet button \"Give kinds to N things\" shows when things have no kind yet. It opens a page with one thing at a time — its photo, name and room — and every kind as a big coloured button. Tap the kind: it is saved and the next thing comes at once.",
             "On Give kinds, the kind the thing's name points to (for example \"Drill\" → Tools) comes first with the word \"Suggested\". It is only a guess; you tap the kind yourself.",

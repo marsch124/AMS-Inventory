@@ -61,6 +61,8 @@ public enum Guide {
             Line("\"Give kinds to N things\" shows one thing at a time: tap its kind and the next one comes."),
             Line("The kind marked \"Suggested\" comes first: our guess from the thing's name."),
             Line("Skip leaves a thing without a kind; Back undoes the last one."),
+            Line("\"Give all suggested kinds\" gives every guess at once; Undo takes them all back."),
+            Line("\"+ New kind\" adds a kind of your own and gives it to the thing on screen."),
             Line("\"All things A–Z\" at the bottom opens the full list."),
             Line("+ Add: Scan a thing, Room walk or Type it in."),
         ]),

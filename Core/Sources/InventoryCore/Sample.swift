@@ -23,7 +23,7 @@ public enum Sample {
         d.things[espresso].parts = [SparePart(id: "s_s1", name: "Water filter", months: 2, last: "2026-10-01")]
         d.things[espresso].papers = [Paper(id: "p_s1", kind: .receipt, file: "f_sample_receipt.jpg", at: "2024-03-14")]
         _ = add("Fridge", "Kitchen", "", kind: "Appliances", brand: "Nordfrost", model: "NF 300", bought: "2022-06-02", shop: "Elbutiken", price: 11_990, warranty: "2027-06-02")
-        _ = add("Knife set", "Kitchen", "Top cupboard", kind: "Kitchen", bought: "2021-11-20", price: 1_450)
+        _ = add("Knife set", "Kitchen", "Top cupboard", kind: "", bought: "2021-11-20", price: 1_450)
         let sofa = add("Sofa", "Living room", "", kind: "Furniture", brand: "Mjuk", model: "Holm 3-sits", bought: "2020-09-12", shop: "Möbelhallen", price: 14_900)
         d.things[sofa].papers = [Paper(id: "p_s2", kind: .receipt, file: "f_sample_receipt2.jpg", at: "2020-09-12")]
         _ = add("Television", "Living room", "TV wall", kind: "Electronics", brand: "Visio", model: "55Q", bought: "2023-11-24", shop: "Elbutiken", price: 8_990)

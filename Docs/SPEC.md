@@ -172,3 +172,10 @@ A delivered thing in AMS Order Journey can be sent here: name, shop, price, boug
 17.9 Done (top): closes the page. Whatever was given is already saved; nothing to confirm.
 17.10 End: when no thing is left, the page says "All things have a kind" with a Done button.
 17.11 How it works: the Inventory part gets lines for the wrapping rooms and the Give kinds page, and Signs in this app gets the word "Suggested" = the guessed kind (text in Core/Sources/InventoryCore/Guide.swift).
+
+## 18. Give kinds extras (0.6)
+18.1 "Give all suggested kinds (N)": a full-colour violet button at the top of the Give kinds page, shown when 2 or more things from the current one on have no kind and a suggested kind (Kinds.guess(name:)) that is in his kind list. N = that count.
+18.2 Tapping it asks once ("Give N things their suggested kind?" — Give N suggested kinds / Cancel). On yes, each gets its suggested kind (only the kind field is written), they leave the page's queue, and "given" grows by N. Back's one-by-one history is cleared.
+18.3 After that a violet-washed line "N given their suggested kind." with Undo: Undo clears the kind of each of those things that still has that same kind, puts them back in the queue at the current place, and lowers "given". When the last thing is done, the end screen also offers "Undo the N suggested kinds".
+18.4 "+ New kind": the last button in the kind grid (violet wash, plus sign). It opens a box "New kind" with a text field; "Add and give" adds the name to his kinds (same as Settings › Kinds; a name that exists with other capitals is reused) and gives it to the thing on screen, then the next thing comes. Cancel adds nothing. A new kind has the grey box sign and the default colour.
+

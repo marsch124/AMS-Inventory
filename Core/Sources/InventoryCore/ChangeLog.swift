@@ -13,6 +13,16 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.5", date: "9 Dec 2026", new: [
+            "Give kinds: under Kinds on the Inventory page, a violet button \"Give kinds to N things\" shows when things have no kind yet. It opens a page with one thing at a time — its photo, name and room — and every kind as a big coloured button. Tap the kind: it is saved and the next thing comes at once.",
+            "On Give kinds, the kind the thing's name points to (for example \"Drill\" → Tools) comes first with the word \"Suggested\". It is only a guess; you tap the kind yourself.",
+            "On Give kinds: Skip leaves a thing without a kind and goes on; Back goes to the thing before and takes away the kind you just gave it; a line on top counts, for example \"12 of 370 · 11 given\". Done closes the page; everything given is already saved.",
+        ], changed: [
+            "On iPad and Mac the room cards on the Inventory page wrap into rows, as many side by side as fit, instead of one row that ran off the right edge. On iPhone they stay one row you swipe sideways.",
+            "Signs in this app: new entry for the word \"Suggested\".",
+        ], fixed: [
+            "On the Mac half the Inventory window stayed empty while rooms were cut off at the right edge. All rooms now show.",
+        ]),
         ChangeEntry(version: "0.4.1", date: "9 Dec 2026", new: [], changed: [
             "The search boxes on Inventory (\"Where is…?\") and Rooms are now plain boxes at the top of the page, with a cross to clear them.",
         ], fixed: [

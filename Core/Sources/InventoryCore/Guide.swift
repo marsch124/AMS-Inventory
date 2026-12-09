@@ -46,6 +46,7 @@ public enum Guide {
         sign("ring", "circle.dashed", "3C3489", "Indigo ring", "Claim-ready: how many things have photo, receipt and serial."),
         sign("yellow", "clock.fill", "C9A100", "Yellow", "Due within 30 days."),
         sign("magenta", "exclamationmark.triangle.fill", "B5307A", "Magenta message", "Something did not work; the message says why."),
+        sign("suggested", "text.badge.checkmark", "534AB7", "Word \"Suggested\"", "On Give kinds: the kind we guess from the thing's name, shown first."),
         sign("badge", "number.circle.fill", "C62F2F", "Number on Look after", "How many things need you today."),
     ]
 
@@ -55,7 +56,11 @@ public enum Guide {
             Line("Type in \"Where is…?\" to see the matching things at once."),
             Line("Amber \"need a look\" opens Look after; brown \"lent out\" opens what you lent."),
             Line("Rooms are large cards; tap one to open the room."),
+            Line("On iPad and Mac the room cards wrap into rows; on iPhone you swipe sideways."),
             Line("Kinds are a list with counts; tap one to see its things."),
+            Line("\"Give kinds to N things\" shows one thing at a time: tap its kind and the next one comes."),
+            Line("The kind marked \"Suggested\" comes first: our guess from the thing's name."),
+            Line("Skip leaves a thing without a kind; Back undoes the last one."),
             Line("\"All things A–Z\" at the bottom opens the full list."),
             Line("+ Add: Scan a thing, Room walk or Type it in."),
         ]),

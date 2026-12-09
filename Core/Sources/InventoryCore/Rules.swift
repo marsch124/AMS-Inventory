@@ -170,7 +170,23 @@ public enum Kinds {
 
     /// A kind from what the camera's on-device classifier saw ("computer_keyboard", "sofa" …), best label first.
     public static func guess(_ labels: [String]) -> String? {
-        let map: [(String, [String])] = [
+        for l in labels.map({ $0.lowercased() }) {
+            for (kind, words) in map where words.contains(where: { l.contains($0) }) { return kind }
+        }
+        return nil
+    }
+
+    /// A kind suggested by a thing's name (0.5, "Give kinds"): a word of the name that starts with one of a kind's words.
+    /// "Bosch drill" → Tools, "Coffee mugs" → Appliances (coffee) — only a suggestion, he taps the kind himself.
+    public static func guess(name: String) -> String? {
+        let words = name.lowercased().split { !$0.isLetter }.map(String.init)
+        for w in words {
+            for (kind, keys) in map where keys.contains(where: { w.hasPrefix($0) }) { return kind }
+        }
+        return nil
+    }
+
+    static let map: [(String, [String])] = [
             ("Electronics", ["computer", "laptop", "television", "tv", "monitor", "phone", "camera", "speaker", "headphone", "keyboard", "tablet", "console", "printer", "router", "electronic"]),
             ("Appliances", ["refrigerator", "fridge", "washing", "washer", "dryer", "dishwasher", "oven", "microwave", "vacuum", "coffee", "espresso", "kettle", "toaster", "blender", "appliance", "fan", "heater"]),
             ("Furniture", ["sofa", "couch", "chair", "table", "desk", "bed", "shelf", "cabinet", "dresser", "wardrobe", "bench", "stool", "furniture"]),
@@ -182,11 +198,6 @@ public enum Kinds {
             ("Decor", ["painting", "art", "lamp", "vase", "plant", "rug", "mirror", "candle", "decor"]),
             ("Jewellery", ["watch", "ring", "necklace", "jewelry", "jewellery", "bracelet"]),
         ]
-        for l in labels.map({ $0.lowercased() }) {
-            for (kind, words) in map where words.contains(where: { l.contains($0) }) { return kind }
-        }
-        return nil
-    }
     /// A readable name from a classifier label: "computer_keyboard" → "Computer keyboard".
     public static func nameFrom(label: String) -> String {
         let s = label.replacingOccurrences(of: "_", with: " ").trimmingCharacters(in: .whitespaces)

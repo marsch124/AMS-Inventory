@@ -142,7 +142,7 @@ final class InventoryCoreTests: XCTestCase {
         d.rooms = [r]; d.things = [t]
         XCTAssertEqual(Insurance.list(d, today: "2026-12-09").groups.first?.room, "Kitchen")
         XCTAssertEqual(Guide.parts.filter { $0.lines.contains { $0.text.count > 120 } }.count, 0)
-        XCTAssertEqual(ChangeLog.entries.first?.version, "0.4.1")
+        XCTAssertEqual(ChangeLog.entries.first?.version, "0.5")
     }
 
     func testKindsNewestWinsAndSafeNumbers() {
@@ -160,5 +160,12 @@ final class InventoryCoreTests: XCTestCase {
         XCTAssertTrue(PlaceSplit.split("Shower shelf") == ("Shower room", "Shelf"))
         XCTAssertTrue(PlaceSplit.split("Kitchen") == ("Kitchen", ""))
         XCTAssertTrue(PlaceSplit.split("Golf bag") == ("Golf bag", ""))
+    }
+
+    func testKindGuessFromName() {
+        XCTAssertEqual(Kinds.guess(name: "Bosch drill 18V"), "Tools")
+        XCTAssertEqual(Kinds.guess(name: "Winter jacket"), "Clothes")
+        XCTAssertNil(Kinds.guess(name: "Charger"))   // "ring" inside a word does not count
+        XCTAssertNil(Kinds.guess(name: ""))
     }
 }

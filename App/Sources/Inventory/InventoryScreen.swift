@@ -9,8 +9,10 @@ struct InventoryScreen: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var ui: UIState
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var search = ""
     @State private var path = NavigationPath()
+    @State private var sorting = false
 
     private var rates: Rates { RatesWatch.current }
 
@@ -37,6 +39,7 @@ struct InventoryScreen: View {
             .navigationTitle("Inventory")
             .navigationDestination(for: RoomLink.self) { RoomScreen(link: $0) }
             .navigationDestination(for: ThingsLink.self) { ThingsScreen(link: $0) }
+            .sheet(isPresented: $sorting) { GiveKindsSheet() }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -70,6 +73,13 @@ struct InventoryScreen: View {
 
         PartHeading(text: "Kinds", colour: Theme.inventory).plainRow(top: 12)
         kinds.plainRow()
+        let noKind = store.data.owned.filter { $0.kind.isEmpty }.count
+        if noKind > 0 {
+            Button { sorting = true } label: {
+                needPill("square.grid.3x3.fill", "Give kinds to \(noKind) thing\(noKind == 1 ? "" : "s")", Theme.inventory)
+            }
+            .buttonStyle(.plain).accessibilityIdentifier("inventory-give-kinds").plainRow(top: 6)
+        }
 
         NavigationLink(value: ThingsLink(kind: .all)) {
             HStack(spacing: 10) {
@@ -121,24 +131,35 @@ struct InventoryScreen: View {
 
     private var rooms: some View {
         let loose = store.data.owned.filter { $0.room.isEmpty || store.data.room($0.room) == nil }
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        let wide = sizeClass == .regular
+        let cards = Group {
                 ForEach(Array(store.data.liveRooms.enumerated()), id: \.element.id) { i, r in
-                    NavigationLink(value: RoomLink(id: r.id)) {
+                    Button { path.append(RoomLink(id: r.id)) } label: {
                         RoomCard(name: r.name, symbol: r.symbol, colour: Color(hex: r.colour), photo: r.photo, count: count(store.data.owned.filter { $0.room == r.id }))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("inventory-room-\(i)")
                 }
                 if !loose.isEmpty {
-                    NavigationLink(value: RoomLink(id: "")) {
+                    Button { path.append(RoomLink(id: "")) } label: {
                         RoomCard(name: "No room yet", symbol: "questionmark.square.dashed", colour: Theme.settings, photo: "", count: count(loose))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("inventory-room-none")
                 }
+        }
+        // 0.5: on iPad and Mac the cards wrap into rows (one row ran off the edge, half the window empty);
+        // on iPhone they stay one row to swipe.
+        return Group {
+            if wide {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) { cards }
+                    .environment(\.roomCardFlexible, true)
+                    .padding(.horizontal, Theme.edge + 4)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) { cards }.padding(.horizontal, Theme.edge + 4)
+                }
             }
-            .padding(.horizontal, Theme.edge + 4)
         }
     }
 
@@ -198,8 +219,15 @@ struct InventoryScreen: View {
 
 /// A room on the front page: a large card in the room's colour (soft top-to-bottom shade) with its big sign,
 /// or its photo with a dark shade under the words; name and number of things at the bottom.
+private struct RoomCardFlexibleKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// In the wide-screen grid a room card fills its column instead of the fixed 150 points.
+    var roomCardFlexible: Bool { get { self[RoomCardFlexibleKey.self] } set { self[RoomCardFlexibleKey.self] = newValue } }
+}
+
 struct RoomCard: View {
     @EnvironmentObject var store: Store
+    @Environment(\.roomCardFlexible) private var flexible
     let name: String
     let symbol: String
     let colour: Color
@@ -210,7 +238,7 @@ struct RoomCard: View {
         ZStack(alignment: .bottomLeading) {
             if !photo.isEmpty, let img = FileCache.shared.image(photo, store: store, side: 320) {
                 Image(uiImage: img).resizable().scaledToFill()
-                    .frame(width: 150, height: 112).clipped()
+                    .frame(minWidth: 0, maxWidth: flexible ? .infinity : 150, minHeight: 112, maxHeight: 112).clipped()
                 LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
             } else {
                 LinearGradient(colors: [colour.mix(with: .white, by: 0.25), colour], startPoint: .top, endPoint: .bottom)
@@ -223,7 +251,7 @@ struct RoomCard: View {
             }
             .foregroundStyle(.white).padding(10)
         }
-        .frame(width: 150, height: 112)
+        .frame(minWidth: flexible ? 0 : 150, maxWidth: flexible ? .infinity : 150, minHeight: 112, maxHeight: 112)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)

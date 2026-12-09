@@ -86,14 +86,12 @@ struct RoomsScreen: View {
     @ViewBuilder private var firstStart: some View {
         VStack(alignment: .leading, spacing: 8) {
             PartHeading(text: "Start with your rooms", colour: Theme.rooms)
-            Text("Add the usual rooms of a Swedish home, or bring everything in from AMS Packing in Settings.").font(.subheadline).foregroundStyle(.secondary)
+            Text("Add the usual rooms of a Swedish home. Things you already have in AMS Packing show up by themselves.").font(.subheadline).foregroundStyle(.secondary)
             Button {
                 store.update { d in d.rooms += StarterRooms.rooms() }
                 ui.say("11 rooms added. Change or remove any of them.")
             } label: { Label("Add the usual rooms", systemImage: "house") }
                 .buttonStyle(MainButtonStyle(colour: Theme.rooms)).accessibilityIdentifier("rooms-starter")
-            Button { ui.tab = .settings } label: { Label("Bring in from AMS Packing", systemImage: "square.and.arrow.down") }
-                .font(.subheadline.weight(.semibold)).accessibilityIdentifier("rooms-from-packing")
         }
         .padding(10).background(Theme.wash(Theme.rooms, scheme), in: RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
     }

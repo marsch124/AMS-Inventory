@@ -13,6 +13,24 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.2", date: "9 Dec 2026", new: [
+            "One home: your things now live in the same iCloud database that AMS Packing uses.",
+            "A thing made or changed here shows in Packing, and the other way round.",
+            "On one device it shows after you switch apps, a few seconds. Between devices it takes as long as iCloud takes, seconds to a minute.",
+            "Settings shows where things are kept (In AMS Packing's iCloud database) and how many there are.",
+            "A thing that is on a Packing list cannot be removed here. The app says so: remove it in Packing. A thing on no list can be removed.",
+        ], changed: [
+            "Inventory no longer keeps its own copy of your things, photos and papers. Rooms, the To buy list and kinds stay in Inventory's own iCloud file.",
+            "Bring in from AMS Packing is gone, because there is nothing left to copy.",
+            "Things that Inventory 0.1 had copied from Packing are not shown twice. A thing made in Inventory 0.1 itself moves into the shared database once.",
+            "Where things are: Packing's place name is the room, plus a spot. \"Hallway closet 1\" shows as the room Hallway with the spot Closet 1. It is written back as room and spot only when you change the place.",
+            "A save writes only the fields you changed. Everything Packing knows that Inventory does not, such as packing lists, bags and stats, stays untouched.",
+            "Before this release it was proven on the whole library: 433 of 433 things were read and written back unchanged.",
+            "Papers, spare parts, lent out, gone, label code, look-alikes, shop, value today and manual link use the same fields Packing already has, so Packing shows them too.",
+            "Kind, barcode, care list, cut-out and where it came from are kept inside the thing, in fields Packing keeps but does not show.",
+            "Packing's to-do prompts, such as Water the plants, are not things and are not shown.",
+            "AMS Order Journey hand-overs still come in, now straight into the shared database.",
+        ], fixed: []),
         ChangeEntry(version: "0.1.1", date: "9 Dec 2026", new: [], changed: [
             "Bring in from AMS Packing now splits Packing's places into a room and a spot. \"Hallway closet 1\" becomes the room Hallway with the spot Closet 1, so a trial with a real Packing list gave 15 rooms instead of 34.",
             "Places that start with no known room, such as Golf bag or Swim Bag, stay rooms of their own.",

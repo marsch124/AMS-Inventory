@@ -105,7 +105,7 @@ public struct Paper: Codable, Equatable, Sendable, Identifiable {
         id = c.text(.id); kind = PaperKind(rawValue: c.text(.kind)) ?? .other
         file = c.text(.file); name = c.text(.name); at = c.text(.at)
     }
-    public var isPDF: Bool { file.lowercased().hasSuffix(".pdf") }
+    public var isPDF: Bool { file.lowercased().hasSuffix(".pdf") || name.lowercased().hasSuffix(".pdf") }
 }
 
 /// Something to do again and again: descale every 60 days, change the filter every 180.
@@ -214,7 +214,7 @@ public struct Thing: Record, Sendable {
     public var warrantyUntil: String
     public var count: Int
     public var note: String
-    /// File names of its photos, the first shown in lists (max 6).
+    /// Its photos (photo record ids in the shared database), the first shown in lists (max 5, as in AMS Packing).
     public var photos: [String]
     /// A cut-out of the first photo (its background removed), "" = none.
     public var cutout: String
@@ -374,7 +374,7 @@ public struct ImportRecord: Codable, Equatable, Sendable {
 
 public struct InventoryData: Codable, Equatable, Sendable {
     /// Raised when a change means an older version must not write the file any more.
-    public static let currentFormat = 1
+    public static let currentFormat = 2
     public var format: Int
     public var things: [Thing]
     public var rooms: [Room]

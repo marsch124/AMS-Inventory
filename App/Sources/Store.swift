@@ -41,6 +41,18 @@ final class Store: ObservableObject {
     @Published private(set) var saveProblem: String?
     /// Changes that are on this device but not yet in the shared file.
     @Published private(set) var waitingToShare = false
+    /// Why the shared things database (AMS Packing's) could not be opened or written; nil when all is well.
+    @Published private(set) var packingProblem: String?
+
+    /// 0.2 "one home": things and their photos live in AMS Packing's iCloud database. nil only when it cannot open.
+    let packing: PackingStore?
+    /// Each thing as last read from or written to the database, by id — what a change is compared with.
+    private var known: [String: Thing] = [:]
+    private var records: [String: PackingLink.ItemRecord] = [:]
+    /// The things in the database's order (the file's own `things` are never used any more).
+    private var liveThings: [Thing] = []
+    /// Items removed in this run, so Undo puts a thing back onto its whole old item.
+    private var removedRecords: [String: PackingLink.ItemRecord] = [:]
 
     /// Launch argument `-demo`: invented sample data in a fresh temporary folder, never iCloud.
     static var isDemo: Bool { ProcessInfo.processInfo.arguments.contains("-demo") }
@@ -76,6 +88,7 @@ final class Store: ObservableObject {
         let d: UserDefaults = isTestRun ? (UserDefaults(suiteName: "AMSInventory-Test") ?? .standard) : .standard
         if isTestRun { d.removePersistentDomain(forName: "AMSInventory-Test") }
         defaults = d
+        do { packing = try PackingStore(inMemory: isTestRun || root != nil) } catch { packing = nil; packingProblem = error.localizedDescription }
         home = root ?? Store.defaultRoot(freshForTests: isTestRun)
         let fm = FileManager.default
         try? fm.createDirectory(at: home, withIntermediateDirectories: true)
@@ -106,12 +119,16 @@ final class Store: ObservableObject {
             }
             if let account { d.set(account, forKey: "accountMark") }
         }
-        // 2. The shared file.
+        // 2. The shared file (rooms, To buy, kinds).
         load()
+        // 3. The things, from AMS Packing's database.
+        packing?.onRemoteChange = { [weak self] in self?.loadThings() }
+        loadThings()
+        moveFileThingsOnce()
         // No first-start seed: a real first start is EMPTY. Only `-demo` fills the (temporary) data with the sample.
         let args = ProcessInfo.processInfo.arguments
         // `-empty` shows the very first start.
-        if Store.isDemo { data = args.contains("-empty") ? InventoryData() : Sample.data(); SampleFiles.write(into: self) }
+        if Store.isDemo { replaceForDemo(args.contains("-empty") ? InventoryData() : Sample.data()); SampleFiles.write(into: self) }
         if isTestRun && args.contains("-needsUpdate") { data.format = InventoryData.currentFormat + 1 }
         if isTestRun && args.contains("-saveProblem") { saveProblem = "The file could not be written." }
         if isTestRun && args.contains("-waitingForCloud") { fileState = .waiting; sharedLoaded = false }
@@ -182,7 +199,7 @@ final class Store: ObservableObject {
         case .read(let shared):
             // Merge, never a blind replace: anything this device changed that is not saved yet stays.
                         if startedEmpty { startedEmpty = false }
-            data = InventoryData.merged(data, shared)
+            data = withThings(InventoryData.merged(data, shared))
             lastSynced = Date()
             let first = !sharedLoaded
             sharedLoaded = true
@@ -308,7 +325,7 @@ final class Store: ObservableObject {
             // A copy that cannot be read NOW (not fetched yet) stays where it is: it is another device's save.
             guard let raw = try? Data(contentsOf: v.url) else { continue }
             if let other = try? JSONDecoder.app.decode(InventoryData.self, from: raw) {
-                data = InventoryData.merged(data, other)
+                data = withThings(InventoryData.merged(data, other))
                 merged += 1
             } else if !raw.isEmpty {
                 park(raw)
@@ -391,6 +408,8 @@ final class Store: ObservableObject {
                     park(raw)
                 }
             }
+            // Things live in AMS Packing's database: the file holds rooms, To buy and kinds only (0.2).
+            toWrite.things = []
             // A file a newer version saved is never written by this older one.
             guard toWrite.format <= InventoryData.currentFormat else { held = true; return }
             do {
@@ -408,15 +427,16 @@ final class Store: ObservableObject {
             refreshCloudState()
             return
         }
-        if held { data = toWrite; refreshCloudState(); return }
-        if problem == nil { data = toWrite; waitingToShare = false; writeLocal(); setAsideOfflineFile() } else { waitingToShare = true; retrySoon() }
+        if held { data = withThings(toWrite); refreshCloudState(); return }
+        if problem == nil { data = withThings(toWrite); waitingToShare = false; writeLocal(); setAsideOfflineFile() } else { waitingToShare = true; retrySoon() }
         noteSave(problem)
         dailySafetyCopy()
         refreshCloudState()
     }
 
     private func writeLocal() {
-        guard !isTestRun, !needsUpdate, localURL != dataURL, let bytes = try? JSONEncoder.app.encode(data) else { return }
+        var own = data; own.things = []
+        guard !isTestRun, !needsUpdate, localURL != dataURL, let bytes = try? JSONEncoder.app.encode(own) else { return }
         try? bytes.write(to: localURL, options: [.atomic, .completeFileProtectionUnlessOpen])
     }
 
@@ -499,7 +519,10 @@ final class Store: ObservableObject {
         guard !needsUpdate, let incoming = peek(url), !incoming.isFromNewerVersion else { return false }
         if incoming.isEmpty && !data.isEmpty { return false }      // an empty copy would remove everything: refused
         if !data.isEmpty, !writeCopy(named: "Before restore") { return false }
-        data = DataGuard.restored(copy: incoming, current: data)
+        // Things are not restored from a copy: they live in AMS Packing's database, which keeps its own backups.
+        var copy = incoming; copy.things = []
+        var now = data; now.things = []
+        data = withThings(DataGuard.restored(copy: copy, current: now))
         if fileState == .damaged { sharedLoaded = true; fileState = .ready }     // the person chose what the file shall hold
         saveNow()
         return true
@@ -511,6 +534,7 @@ final class Store: ObservableObject {
     func update(_ change: (inout InventoryData) -> Void) {
         guard !needsUpdate else { return }
         change(&data)
+        pushThings()
         scheduleSave()
     }
 
@@ -527,9 +551,16 @@ final class Store: ObservableObject {
     }
     func thing(_ id: String) -> Thing? { data.thing(id) }
     /// Only for `-demo` runs: the sample with its drawn pictures.
-    func replaceForDemo(_ d: InventoryData) { guard isTestRun else { return }; data = d }
-    /// Removes a record with a tombstone, so the removal reaches the other devices too. A safety copy holds it.
+    func replaceForDemo(_ d: InventoryData) { guard isTestRun else { return }; data = d; pushThings() }
+    /// Why a thing cannot be removed here (it is on a packing list or kit in AMS Packing), or nil.
+    func cannotRemove(_ thingID: String) -> String? {
+        let lists = packing?.listsHolding(thingID) ?? []
+        guard !lists.isEmpty else { return nil }
+        return "It is on \(lists.joined(separator: ", ")) in AMS Packing. Remove it there."
+    }
+    /// Removes a thing from the shared database (only when it is on no packing list).
     func remove(thingID: String) {
+        guard cannotRemove(thingID) == nil else { return }
         update { d in
             guard let i = d.things.firstIndex(where: { $0.id == thingID }) else { return }
             let now = Date.stamp; d.things[i].meta.deletedAt = now; d.things[i].meta.modifiedAt = now
@@ -571,16 +602,126 @@ final class Store: ObservableObject {
     /// The file's place on disk; asks iCloud to fetch it when it is not on this device yet.
     func fileURL(_ name: String) -> URL? {
         guard !name.isEmpty else { return nil }
+        if !name.hasPrefix("f_") {
+            // A photo record: written to a temporary file so it can be shown, shared or opened as a PDF.
+            guard let bytes = photoData(name) else { return nil }
+            let pdf = bytes.prefix(4) == Data("%PDF".utf8)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("AMSInventory-\(abs(name.hashValue))." + (pdf ? "pdf" : "jpg"))
+            if !FileManager.default.fileExists(atPath: url.path) { try? bytes.write(to: url) }
+            return url
+        }
         let url = filesURL.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: url.path) { return url }
         try? FileManager.default.startDownloadingUbiquitousItem(at: url)
         return nil
     }
-    func fileData(_ name: String) -> Data? { fileURL(name).flatMap { try? Data(contentsOf: $0) } }
+    func fileData(_ name: String) -> Data? {
+        if !name.hasPrefix("f_") { return name.isEmpty ? nil : photoData(name) }
+        return fileURL(name).flatMap { try? Data(contentsOf: $0) }
+    }
+}
+
+extension Store {
+    /// The data with the things from the database in place of any the file held.
+    func withThings(_ d: InventoryData) -> InventoryData { var x = d; x.things = liveThings; return x }
+
+    /// Reads every thing from AMS Packing's database. Rooms a Packing place names that the list lacks are made
+    /// (ids from their names, so every device makes the same room). Nothing is written to the database here.
+    func loadThings() {
+        guard let packing else { return }
+        let items = packing.items().filter { PackingLink.isThing($0.json) }
+        let rooms = PackingLink.missingRooms(for: items.map(\.json), in: data.rooms)
+        if !rooms.isEmpty { data.rooms += rooms; scheduleSave() }
+        records = Dictionary(items.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+        liveThings = items.map { PackingLink.thing($0, rooms: data.rooms) }
+        known = Dictionary(liveThings.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        data.things = liveThings
+    }
+
+    /// Writes every thing that changed since it was read: only its changed fields go into its item (`PackingLink.apply`);
+    /// a new thing becomes a new item; a removed one leaves the database. Photos and papers kept in the Files folder
+    /// (a scan, a hand-over, a thing made in 0.1) move into the database's photos first.
+    func pushThings() {
+        guard let packing else { return }
+        var out: [Thing] = []
+        var removals: [Thing] = []
+        for var t in data.things {
+            if t.isRemoved { removals.append(t); continue }
+            if known[t.id] == t { out.append(t); continue }
+            adoptFiles(&t, packing)
+            // A thing brought back (Undo after Remove) goes onto its old item, so nothing Packing kept is lost.
+            let base = records[t.id] ?? removedRecords[t.id]
+            let json = base.map { PackingLink.apply(t, onto: $0, rooms: data.rooms) } ?? PackingLink.newItem(t, rooms: data.rooms)
+            if let r = records[t.id], r.json == json { known[t.id] = t; out.append(t); continue }
+            do {
+                let now = Date()
+                try packing.put(key: t.id, json: json, now: now)
+                records[t.id] = PackingLink.ItemRecord(key: t.id, json: json, updatedAt: now)
+                removedRecords[t.id] = nil
+                t.meta.modifiedAt = now
+                known[t.id] = t
+                packingProblem = nil
+            } catch { packingProblem = error.localizedDescription }
+            out.append(t)
+        }
+        // Removals last, after the things that took their photos (a merge) are written.
+        for t in removals {
+            guard let was = known[t.id] else { continue }
+            if let why = cannotRemove(t.id) { packingProblem = "\(t.name) was kept: " + why; out.append(was); continue }
+            do {
+                try packing.remove(key: t.id)
+                removedRecords[t.id] = records[t.id]
+                known[t.id] = nil; records[t.id] = nil
+            } catch { packingProblem = error.localizedDescription; out.append(was) }
+        }
+        liveThings = out
+        data.things = out
+    }
+
+    /// Photos and papers still named as files ("f_…") become photo records in the database.
+    private func adoptFiles(_ t: inout Thing, _ packing: PackingStore) {
+        func adopt(_ name: String) -> String? {
+            guard name.hasPrefix("f_"), let bytes = fileData(name) else { return nil }
+            let mime = name.lowercased().hasSuffix(".pdf") ? "application/pdf" : name.lowercased().hasSuffix(".png") ? "image/png" : "image/jpeg"
+            return try? packing.addPhoto(bytes, mime: mime)
+        }
+        for i in t.photos.indices { if let id = adopt(t.photos[i]) { t.photos[i] = id } }
+        for i in t.papers.indices {
+            let f = t.papers[i].file
+            if let id = adopt(f) {
+                if f.lowercased().hasSuffix(".pdf") && !t.papers[i].name.lowercased().hasSuffix(".pdf") { t.papers[i].name = t.papers[i].name.ifEmpty("Paper") + ".pdf" }
+                t.papers[i].file = id; t.papers[i].id = id
+            }
+        }
+    }
+
+    /// Things AMS Inventory 0.1 kept in its own file move into the database once: a thing copied from AMS Packing
+    /// ("packing:…") is already there and is left out; a thing made in Inventory itself is added (by its own id, so
+    /// doing this again adds nothing twice).
+    func moveFileThingsOnce() {
+        guard packing != nil, !isTestRun, !defaults.bool(forKey: "movedFileThings") else { return }
+        // Only once the file has really been read (it may still be on its way from iCloud): until then, next start.
+        guard let raw = try? Data(contentsOf: dataURL), let file = try? JSONDecoder.app.decode(InventoryData.self, from: raw) else {
+            if !inCloud || fileState == .ready && !FileManager.default.fileExists(atPath: dataURL.path) && sharedLoaded {
+                defaults.set(true, forKey: "movedFileThings")        // there is no file: nothing to move
+            }
+            return
+        }
+        let own = file.things.filter { !$0.isRemoved && !$0.from.hasPrefix("packing:") && !$0.id.hasPrefix("pk_") && known[$0.id] == nil }
+        if !own.isEmpty { data.things += own; pushThings() }
+        if own.allSatisfy({ known[$0.id] != nil }) { defaults.set(true, forKey: "movedFileThings") }
+    }
+
+    /// A thing's photo or paper: a photo record in the database, or (room photos, cut-outs, 0.1 files) a file.
+    func photoData(_ name: String) -> Data? {
+        if name.hasPrefix("f_") { return fileData(name) }
+        if name.hasPrefix("data:"), let f = Files.fromDataURL(name) { return f.bytes }
+        return packing?.photo(name)
+    }
 }
 
 /// Insert or replace by id.
-private func upsert<T: Record>(_ list: inout [T], _ record: T) {
+private func upsert<T: InventoryCore.Record>(_ list: inout [T], _ record: T) {
     if let i = list.firstIndex(where: { $0.id == record.id }) { list[i] = record } else { list.append(record) }
 }
 

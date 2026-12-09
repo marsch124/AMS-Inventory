@@ -58,4 +58,21 @@ final class InventoryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["walk-cancel"].waitForExistence(timeout: 5))
         shot("walk")
     }
+
+    /// 0.2 "one home": a change saved on a thing's page goes into the shared (here: in-memory) database and comes back.
+    func testSavedThingComesBackFromTheSharedDatabase() {
+        app.launch()
+        XCTAssertTrue(app.staticTexts["rooms-total"].waitForExistence(timeout: 10))
+        app.buttons["room-tile-0"].tap()
+        app.buttons["thing-row-espresso-machine"].tap()
+        let name = app.textFields["thing-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap(); name.typeText(" Pro")
+        app.buttons["thing-save"].tap()
+        XCTAssertTrue(app.buttons["thing-row-espresso-machine-pro"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["settings-home"].waitForExistence(timeout: 5))
+        shot("settings-home")
+    }
 }

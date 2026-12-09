@@ -1,6 +1,6 @@
-# AMS Inventory 0.1: specification
+# AMS Inventory 0.2: specification
 
-The native iPhone, iPad and Mac (iPad edition) app that takes over the Inventory part of AMS Packing. Code: `Core/Sources/InventoryCore` (data and rules, tested with `swift test --package-path Core`) and `App/Sources` (screens). Words for the app: `ChangeLog.swift` (What's new). Decided with Martin on 8 Dec 2026.
+The native iPhone, iPad and Mac (iPad edition) app that takes over the Inventory part of AMS Packing. Code: `Core/Sources/InventoryCore` (data and rules, tested with `swift test --package-path Core`) and `App/Sources` (screens). Words for the app: `ChangeLog.swift` (What's new). Decided with Martin on 8 Dec 2026. Version 0.2 "One home" (9 Dec 2026): things live in AMS Packing's iCloud database (section 14); sections 2.1 to 2.6 and 2.8 to 2.11 now describe how a thing is shown, section 14 how it is stored.
 
 ## 1. Look
 1.1 Four tabs, each with its own colour: Rooms blue 185FA5, Look after amber BA7517, Papers purple 534AB7, Settings grey 5F5E5A. No teal anywhere.
@@ -80,7 +80,7 @@ A group with nothing in it is left out. Reminders at 9:00.
 ## 10. Settings (grey)
 10.1 How it works: a picture of each part (day and night, invented values) and a few short lines; Signs in this app.
 10.2 What's new, every version, newest first. The version number shows.
-10.3 Bring in from AMS Packing (section 12).
+10.3 Where things are kept: "In AMS Packing's iCloud database" and how many (section 14). Bring in from AMS Packing was removed in 0.2.
 10.4 Rooms and kinds: add, rename, colour, symbol, photo, order by drag, spots.
 10.5 Backup and safety copies: list, restore.
 10.6 iCloud status: whether the file is in iCloud and when it last synced.
@@ -88,7 +88,7 @@ A group with nothing in it is left out. Reminders at 9:00.
 ## 11. Order Journey hand-over
 A delivered thing in AMS Order Journey can be sent here: name, shop, price, bought day, warranty, serial, order number, photo, receipt. The app opens it filled in so he picks the room, then Save. `from` is "order:<number>". Sending the same order twice opens the thing already here.
 
-## 12. Moving from AMS Packing
+## 12. Moving from AMS Packing (0.1 only, replaced in 0.2 by section 14)
 12.1 Settings, Bring in from AMS Packing reads a Packing backup file. Nothing is lost; a safety copy is made first.
 12.2 Same file twice adds nothing twice: each thing is known by `from = "packing:<id>"`.
 12.3 Field mapping:
@@ -125,3 +125,18 @@ A delivered thing in AMS Order Journey can be sent here: name, shop, price, boug
 - An "insured enough" check.
 - Move a room.
 - Running costs.
+
+## 14. One home (0.2)
+14.1 Things are stored in the same iCloud database as AMS Packing: SwiftData model `Record` (table, key, parent, json, blob, updatedAt), CloudKit container `iCloud.com.schabbauer.AMSPacking`, private database, tables "items" and "photos". Inventory keeps no copy of things, photos or papers. Rooms, the To buy list and kinds stay in `inventory.json` in Inventory's own iCloud file.
+14.2 Newest `updatedAt` wins; twins are written together. A thing made or changed in one app shows in the other: on the same device after switching apps (a few seconds), between devices as fast as iCloud (seconds to a minute).
+14.3 Item record keys: name; manufacturer = brand; model; serial; acquired = bought; price; currency (SEK when none); warranty = warranty until; qtyOwned = count; note; photos = photo record ids; storage = room name; spot; shop; valueNow; papers ({id = photo id, kind, at, file = PDF name}); manualLink; parts; gone; lent; lookedAt; labelCode; notSame.
+14.4 Inventory-only keys, kept in the item in fields Packing keeps but does not show: invKind, barcode, invCare, invCutout, invFrom.
+14.5 A save writes only the fields that were changed. Everything else Packing knows (packing lists, bags, stats) is left untouched. Checked before release on the whole library: 433 of 433 things read and wrote back unchanged.
+14.6 Place: Packing's storage name is the room, plus a spot. A name such as "Hallway closet 1" is shown as room Hallway, spot Closet 1 (`PlaceSplit`, section 12.3a). It is written back as room + spot only when the place is changed.
+14.7 Rooms made automatically from place names get the id "r_<name>", so all devices agree. Room photos and cut-outs stay in Inventory's `Files` folder.
+14.8 Reminders (itemType "reminder", Packing's to-do prompts) are not things and are skipped.
+14.9 A thing that is on a Packing list cannot be removed in Inventory; the app says to remove it in Packing. A thing on no list can be removed.
+14.10 Moving from 0.1: things that 0.1 copied from Packing (`from = "packing:<id>"`) are not shown twice; a thing made in Inventory 0.1 itself moves into the shared database once.
+14.11 Order Journey hand-overs (section 11) are written straight into the shared database.
+14.12 Settings shows "In AMS Packing's iCloud database" and the number of things.
+14.13 Test runs (-uiTesting, -demo) use an in-memory store and never touch iCloud. Debug builds use CloudKit's development environment; TestFlight builds use his real data.

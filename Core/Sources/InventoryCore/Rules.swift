@@ -447,7 +447,7 @@ public enum LookAlikes {
         }
         return out
     }
-    /// One thing from two: `keep` gets what it lacks from `from` (photos up to 6, papers, care, parts, count stays),
+    /// One thing from two: `keep` gets what it lacks from `from` (photos up to 5, papers, care, parts, count stays),
     /// and `from` is removed with a tombstone.
     public static func merge(keep: String, from: String, in d: inout InventoryData, now: Date = .stamp) {
         guard let ki = d.things.firstIndex(where: { $0.id == keep }), let fi = d.things.firstIndex(where: { $0.id == from }) else { return }
@@ -456,7 +456,7 @@ public enum LookAlikes {
                      \.manualLink, \.labelCode, \.note] where k[keyPath: path].isEmpty { k[keyPath: path] = f[keyPath: path] }
         if k.price == nil { k.price = f.price }
         if k.valueNow == nil { k.valueNow = f.valueNow }
-        k.photos = Array((k.photos + f.photos.filter { !k.photos.contains($0) }).prefix(6))
+        k.photos = Array((k.photos + f.photos.filter { !k.photos.contains($0) }).prefix(5))
         k.papers += f.papers.filter { p in !k.papers.contains { $0.file == p.file } }
         k.care += f.care.filter { c in !k.care.contains { $0.what == c.what } }
         k.parts += f.parts.filter { p in !k.parts.contains { $0.name == p.name } }

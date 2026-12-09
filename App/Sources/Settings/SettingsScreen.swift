@@ -30,14 +30,12 @@ struct SettingsScreen: View {
                 } header: { PartHeading(text: "Help", colour: Theme.settings) }
 
                 Section {
-                    Button { importing = true } label: { row("Bring in from AMS Packing", "square.and.arrow.down", Theme.rooms) }
-                        .accessibilityIdentifier("settings-packing")
-                    if let last = store.data.imports.last {
-                        Text("Last brought in: \(last.things) things, \(last.rooms) new rooms from \(last.from), \(last.at.formatted(date: .abbreviated, time: .shortened)).")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
+                    LabeledContent("Kept in", value: store.packing == nil ? "Not reachable" : "AMS Packing's iCloud")
+                        .accessibilityIdentifier("settings-home")
+                    LabeledContent("Things", value: "\(store.data.liveThings.count)")
+                    if let p = store.packingProblem { Text(p).foregroundStyle(Theme.warn) }
                 } header: { PartHeading(text: "Your things", colour: Theme.settings) } footer: {
-                    Text("In AMS Packing: Settings, Save a backup. Then pick that file here. Every thing comes with its photos, papers, rooms, prices, care and parts. Bringing the same file in twice adds nothing twice.")
+                    Text("A thing lives once, shared with AMS Packing: change it in either app and the other shows it. Packing's to-do prompts are not things and are not shown here.")
                 }
 
                 Section {

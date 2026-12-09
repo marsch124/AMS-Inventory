@@ -74,6 +74,8 @@ public enum Guide {
             Line("Details: brand, model, serial, bought on, shop, price and warranty."),
             Line("Value today goes down 15 % a year, never under 10 %; type your own to change it."),
             Line("Cancel leaves it as it was; Save keeps your changes."),
+            Line("Save writes only what you changed; the rest of Packing's data stays as it was."),
+            Line("A thing on a Packing list cannot be removed here; remove it in Packing."),
         ]),
         part("papers-thing", "Papers on a thing", "doc.text", "534AB7", [
             Line("Add a receipt, delivery note, warranty card, manual or invoice."),
@@ -106,8 +108,9 @@ public enum Guide {
             Line("All papers shows every receipt and manual of every thing."),
         ]),
         part("settings", "Settings", "gearshape.fill", "5F5E5A", picture: "guide-settings", [
-            Line("Bring in from AMS Packing reads a Packing backup with everything in it."),
-            Line("Packing's places become a room and a spot: Hallway closet 1 is Hallway, spot Closet 1."),
+            Line("It shows that your things are kept in AMS Packing's iCloud database, and how many."),
+            Line("A thing made or changed here shows in Packing, and the other way round."),
+            Line("Packing's place is the room plus a spot: Hallway closet 1 is Hallway, spot Closet 1."),
             Line("Rooms and Kinds change your lists; drag to arrange."),
             Line("Save a backup and Safety copies keep your things safe."),
             Line("The version number is at the bottom."),
@@ -116,6 +119,7 @@ public enum Guide {
             Line("A thing that came in Order Journey can be sent here."),
             Line("It arrives with shop, price, day, warranty, serial, photo and receipt."),
             Line("Pick its room, then Save."),
+            Line("It is saved straight into the shared database."),
         ]),
         part("signs", "Signs in this app", "info.circle", "5F5E5A", signs: signs, [
             Line("Every colour and mark means one thing in the whole app."),

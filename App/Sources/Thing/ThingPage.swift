@@ -98,7 +98,10 @@ struct ThingPage: View {
                 Task { if let d = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: d) { addPaper(img.jpegForFiles(), ext: "jpg", name: "") }; paperPick = nil }
             }
             .confirmationDialog("Remove \(t.name)?", isPresented: $askRemove, titleVisibility: .visible) {
-                Button("Remove", role: .destructive) { store.remove(thingID: t.id); dismiss(); ui.say("\(t.name) removed.", undo: { [t] in store.save(t) }) }
+                Button("Remove", role: .destructive) {
+                    if let why = store.cannotRemove(t.id) { ui.say(why); return }
+                    store.remove(thingID: t.id); dismiss(); ui.say("\(t.name) removed.", undo: { [t] in var back = t; back.meta.deletedAt = nil; store.save(back) })
+                }
             } message: { Text("A thing you sold or gave away is better marked Gone, so it stays in the insurance list's year.") }
     }
 
@@ -120,7 +123,7 @@ struct ThingPage: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     photoThumbs
-                    if t.photos.count < 6 { addPhotoButtons }
+                    if t.photos.count < 5 { addPhotoButtons }
                 }
             }
             if let first = t.photos.first {
@@ -163,7 +166,7 @@ struct ThingPage: View {
                             if UIImagePickerController.isSourceTypeAvailable(.camera) { takingPhoto = true } else { pickLibrary = true }
                         }
                         .accessibilityIdentifier("thing-photo-add")
-                        PhotosPicker(selection: $photoPick, maxSelectionCount: 6 - t.photos.count, matching: .images) {
+                        PhotosPicker(selection: $photoPick, maxSelectionCount: 5 - t.photos.count, matching: .images) {
                             VStack(spacing: 2) { Image(systemName: "photo.on.rectangle").font(.title3); Text("Library").font(.footnote.weight(.semibold)) }
                                 .foregroundStyle(Theme.ink(colour, scheme)).frame(width: 84, height: 84)
                                 .background(Theme.wash(colour, scheme), in: RoundedRectangle(cornerRadius: 12))
@@ -392,7 +395,7 @@ struct ThingPage: View {
         }
     }
     private func addPhoto(_ img: UIImage) {
-        guard t.photos.count < 6 else { return }
+        guard t.photos.count < 5 else { return }
         t.photos.append(store.storeFile(img.jpegForFiles(), ext: "jpg"))
     }
     private func addPaper(_ data: Data, ext: String, name: String) {

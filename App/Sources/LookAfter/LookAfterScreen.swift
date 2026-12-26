@@ -7,6 +7,7 @@ private struct PickID: Identifiable { let id: String }
 struct LookAfterScreen: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var ui: UIState
+    @ObservedObject private var reminderState = ReminderState.shared
     @Environment(\.colorScheme) private var scheme
     @State private var showClaim = false
     @State private var showCheck = false
@@ -36,6 +37,10 @@ struct LookAfterScreen: View {
                     }
                 }
                 .listRowBackground(Color.clear).accessibilityIdentifier("lookafter-papers")
+                if let problem = reminderState.problem {
+                    Text(problem).font(.footnote.weight(.semibold)).foregroundStyle(Theme.warn)
+                        .listRowBackground(Color.clear).accessibilityIdentifier("lookafter-reminders-problem")
+                }
                 if groups.isEmpty {
                     Text("Nothing needs you in the next 30 days.")
                         .font(.subheadline).foregroundStyle(.secondary)

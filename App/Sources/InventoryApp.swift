@@ -16,13 +16,18 @@ struct InventoryApp: App {
                 .environmentObject(store)
                 .environmentObject(ui)
                 .onOpenURL { ui.incoming($0, store: store) }
-                .onReceive(NotificationCenter.default.publisher(for: .openLookAfter)) { _ in ui.tab = .lookAfter }
+                // A tap that started the app waits in `ReminderTap` until this screen is there.
+                .onReceive(ReminderTap.shared.$waiting.receive(on: DispatchQueue.main)) { waiting in
+                    guard waiting else { return }
+                    ReminderTap.shared.waiting = false
+                    ui.tab = .lookAfter
+                }
                 .onChange(of: phase) { _, p in
-                    if p == .active { store.load(); HandoffInbox.check(store: store, ui: ui); Task { await RatesWatch.sweep() }; Snapshots.yearly(store) }
-                    if p == .background { Reminders.plan(store.data) }
+                    if p == .active { store.load(); Reminders.plan(store); HandoffInbox.check(store: store, ui: ui); Task { await RatesWatch.sweep() }; Snapshots.yearly(store) }
+                    if p == .background { Reminders.plan(store) }
                 }
                 .task {
-                    Reminders.plan(store.data); HandoffInbox.check(store: store, ui: ui); await RatesWatch.sweep()
+                    Reminders.plan(store); HandoffInbox.check(store: store, ui: ui); await RatesWatch.sweep()
                     try? await Task.sleep(nanoseconds: 4_000_000_000); Snapshots.yearly(store)
                 }
         }
@@ -34,14 +39,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
         return true
     }
-    func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }
-    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
-        await MainActor.run { NotificationCenter.default.post(name: .openLookAfter, object: nil) }
+    // 🚨 Keep the forms WITH a completion handler, answered on the screen's thread: the `async` forms may answer from
+    // another thread, and iOS stops the app for that.
+    nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        DispatchQueue.main.async { completionHandler([.banner, .sound]) }
     }
-}
-
-extension Notification.Name {
-    static let openLookAfter = Notification.Name("openLookAfter")
+    nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        DispatchQueue.main.async {
+            ReminderTap.shared.waiting = true
+            completionHandler()
+        }
+    }
 }
 
 /// What the screens share: the tab, the thing being made or changed, the toast.

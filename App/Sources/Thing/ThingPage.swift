@@ -418,7 +418,7 @@ struct ThingPage: View {
         if isNew { t.meta = Meta() }
         store.save(t)
         if isNew { ui.say("\(t.name) saved" + (room.map { " in \($0.name)." } ?? ".")) }
-        Reminders.plan(store.data)
+        Reminders.plan(store)
         dismiss()
     }
 }

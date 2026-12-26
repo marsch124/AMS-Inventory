@@ -1,0 +1,4 @@
+AMS Inventory 0.6.1: reminders made safe. Nothing else changed.
+
+1. Close the app completely. When a reminder comes (9:00 on the day), tap it: the app opens on Look after.
+2. Look after: if notifications are switched off for the app on this device, a line says so. Allow them again and come back: the line goes.

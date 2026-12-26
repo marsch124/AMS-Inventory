@@ -13,6 +13,14 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.6.1", date: "26 Dec 2026", new: [], changed: [], fixed: [
+            "Reminders: a tap on a reminder while the app was closed could be lost, so the app opened on Inventory. Now it always opens Look after.",
+            "Reminders: a tap could stop the app while it was opening. Now it cannot.",
+            "Reminders: planning them again first took all of them away and then set them again, so closing the app at that moment could lose them. Now only those no longer needed go; the others stay in place.",
+            "Look after: if notifications are not allowed for the app, or a reminder could not be set, a line says so, and it goes when all is well again. Before: nothing told you.",
+            "Reminders: they are now also planned when you come back to the app, and leaving the app no longer cuts the planning short. Before: only at the start, on leaving and after saving a thing.",
+            "Reminders: if the app could not reach your things, it took their reminders away. Now they stay as they are.",
+        ]),
         ChangeEntry(version: "0.6", date: "9 Dec 2026", new: [
             "Give kinds: a violet button on top, \"Give all suggested kinds (N)\", gives every thing whose name points to a kind that kind in one go, after asking once. The page then goes on with the things that had no suggestion.",
             "After that, a line says how many were given, with Undo: it takes all of them back to no kind and puts them back on the page.",

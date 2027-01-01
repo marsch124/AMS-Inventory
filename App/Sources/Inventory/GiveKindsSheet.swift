@@ -19,6 +19,8 @@ struct GiveKindsSheet: View {
     @State private var askBulk = false
     @State private var askNewKind = false
     @State private var newKind = ""
+    /// 0.6.2: typed over the kind tiles; empty again for the next thing.
+    @State private var search = ""
 
     private var thing: Thing? {
         guard at < ids.count else { return nil }
@@ -43,6 +45,7 @@ struct GiveKindsSheet: View {
                 }
             }
         }
+        .onChange(of: thing?.id) { search = "" }
         .confirmationDialog("Give \(suggestions.count) things their suggested kind?", isPresented: $askBulk, titleVisibility: .visible) {
             Button("Give \(suggestions.count) suggested kinds") { giveAllSuggested() }
                 .accessibilityIdentifier("kinds-bulk-confirm")
@@ -87,8 +90,11 @@ struct GiveKindsSheet: View {
                 .accessibilityIdentifier("kinds-sort-thing")
                 Text("Tap its kind \u{2014} it is saved and the next thing comes.")
                     .font(.footnote).foregroundStyle(.secondary)
+                if store.data.kindList.count > Picks.shortest || !search.isEmpty {
+                    SearchField(text: $search, prompt: "Find a kind", id: "kinds-sort-search")
+                }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
-                    ForEach(ordered(suggested), id: \.self) { k in
+                    ForEach(Picks.matching(ordered(suggested), search) { $0 }, id: \.self) { k in
                         Button { give(k, to: t) } label: { kindButton(k, suggested: k == suggested) }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("kinds-sort-\(k.lowercased().replacingOccurrences(of: " ", with: "-"))")

@@ -63,6 +63,7 @@ public enum Guide {
             Line("Skip leaves a thing without a kind; Back undoes the last one."),
             Line("\"Give all suggested kinds\" gives every guess at once; Undo takes them all back."),
             Line("\"+ New kind\" adds a kind of your own and gives it to the thing on screen."),
+            Line("Many rooms or kinds: type in the search box to find one."),
             Line("\"All things A–Z\" at the bottom opens the full list."),
             Line("+ Add: Scan a thing, Room walk or Type it in."),
         ]),

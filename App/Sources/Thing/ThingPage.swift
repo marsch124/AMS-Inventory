@@ -28,6 +28,8 @@ struct ThingPage: View {
     @State private var newPart = ""
     @State private var newPartMonths = 0
     @State private var cleaning = false
+    @State private var pickingRoom = false
+    @State private var pickingKind = false
 
     enum MoreSheet: String, Identifiable { case gone, lent, sell, claim, label, lookalikes; var id: String { rawValue } }
 
@@ -61,7 +63,7 @@ struct ThingPage: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("thing-cancel")
+                    Button("Cancel") { dismiss() }.keyboardShortcut(pickingRoom || pickingKind ? nil : .cancelAction).accessibilityIdentifier("thing-cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }.bold().disabled(t.name.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -186,11 +188,8 @@ struct ThingPage: View {
     private var whereSection: some View {
         Section {
             TextField("Name, such as Espresso machine", text: $t.name).font(.headline).accessibilityIdentifier("thing-name")
-            Picker(selection: $t.room) {
-                Text("No room yet").tag("")
-                ForEach(store.data.liveRooms) { r in Label(r.name, systemImage: r.symbol).tag(r.id) }
-            } label: { FieldLabel("Room", "house", colour) }
-                .accessibilityIdentifier("thing-room")
+            pickRow(FieldLabel("Room", "house", colour), value: room?.name ?? "No room yet", key: "thing-room",
+                    items: Picks.rooms(store.data.liveRooms), chosen: t.room, isOpen: $pickingRoom) { t.room = $0 }
             HStack {
                 FieldLabel("Spot", "mappin", colour)
                 TextField("Top shelf", text: $t.spot).multilineTextAlignment(.trailing).accessibilityIdentifier("thing-spot")
@@ -200,12 +199,26 @@ struct ThingPage: View {
                     HStack { ForEach(spots, id: \.self) { s in Button(s) { t.spot = s }.buttonStyle(.bordered).font(.footnote) } }
                 }
             }
-            Picker(selection: $t.kind) {
-                Text("No kind").tag("")
-                ForEach(store.data.kindList, id: \.self) { k in Label(k, systemImage: Kinds.symbol(k)).tag(k) }
-            } label: { FieldLabel("Kind", "square.grid.2x2", colour) }
-                .accessibilityIdentifier("thing-kind")
+            pickRow(FieldLabel("Kind", "square.grid.2x2", colour), value: t.kind.isEmpty ? "No kind" : t.kind, key: "thing-kind",
+                    items: Picks.kinds(store.data.kindList, chosen: t.kind), chosen: t.kind, isOpen: $pickingKind) { t.kind = $0 }
         }
+    }
+
+    /// A form row that opens the list with search; the whole row is the button.
+    private func pickRow<L: View>(_ label: L, value: String, key: String, items: @autoclosure @escaping () -> [PickItem<String>], chosen: String,
+                                  isOpen: Binding<Bool>, pick: @escaping (String) -> Void) -> some View {
+        Button { isOpen.wrappedValue = true } label: {
+            HStack(spacing: 8) {
+                label.foregroundStyle(Color.primary)
+                Spacer(minLength: 8)
+                Text(value).lineLimit(1).foregroundStyle(Theme.tint(colour))
+                Image(systemName: "chevron.up.chevron.down").imageScale(.small).foregroundStyle(Theme.tint(colour).opacity(0.6))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityIdentifier(key)
+        .searchPick(isPresented: isOpen, items: items(), chosen: [chosen], tint: Theme.tint(colour), key: key, pick: pick)
     }
 
     private var detailsSection: some View {

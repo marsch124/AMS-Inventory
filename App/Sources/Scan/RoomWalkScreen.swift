@@ -48,6 +48,7 @@ struct RoomWalkScreen: View {
     private var room: Room? { store.data.liveRooms.first { $0.id == roomID } }
     private var roomName: String { room?.name ?? "the room" }
 
+    @State private var roomSearch = ""
     var body: some View {
         NavigationStack {
             VStack(spacing: Theme.edge) {
@@ -92,11 +93,16 @@ struct RoomWalkScreen: View {
                 Text("Which room are you in?").font(.headline)
             }
             let rooms = store.data.liveRooms
+            if rooms.count > Picks.shortest || !roomSearch.isEmpty {
+                SearchField(text: $roomSearch, prompt: "Find a room", id: "walk-room-search")
+            }
             if rooms.isEmpty {
                 Text("Add a room first, in Rooms.").font(.subheadline).foregroundStyle(.secondary)
             }
+            // Many rooms scroll; the search above finds one by name.
+            ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: Theme.gap)], spacing: Theme.gap) {
-                ForEach(Array(rooms.enumerated()), id: \.element.id) { n, r in
+                ForEach(Picks.matching(Array(rooms.enumerated()), roomSearch) { $0.element.name }, id: \.element.id) { n, r in
                     Button { roomID = r.id; step = .record } label: {
                         HStack(spacing: 8) {
                             Image(systemName: r.symbol).font(.body.weight(.semibold))
@@ -110,7 +116,8 @@ struct RoomWalkScreen: View {
                     .accessibilityIdentifier("walk-room-\(n)")
                 }
             }
-            Spacer()
+            }
+            .scrollDismissesKeyboard(.interactively)
         }
     }
 
@@ -183,10 +190,8 @@ struct RoomWalkScreen: View {
                 }
                 HStack(spacing: 8) {
                     IconBadge(symbol: Kinds.symbol(s.kind), colour: Theme.scan, size: 30)
-                    Picker("Kind", selection: Binding(get: { suggestions[safe: index]?.kind ?? "" }, set: { if suggestions.indices.contains(index) { suggestions[index].kind = $0 } })) {
-                        ForEach(kindChoices(s.kind), id: \.self) { Text($0.isEmpty ? "No kind" : $0).tag($0) }
-                    }
-                    .pickerStyle(.menu).accessibilityIdentifier("walk-kind")
+                    SearchPickButton(items: Picks.kinds(store.data.kindList, chosen: s.kind), chosen: [s.kind], label: s.kind.isEmpty ? "No kind" : s.kind,
+                                     tint: Theme.tint(Theme.scan), key: "walk-kind") { k in if suggestions.indices.contains(index) { suggestions[index].kind = k } }
                     Spacer(minLength: 0)
                 }
             }
@@ -215,12 +220,6 @@ struct RoomWalkScreen: View {
             }
             Text("Swipe right to keep, left to skip.").font(.caption).foregroundStyle(.secondary)
         }
-    }
-
-    private func kindChoices(_ current: String) -> [String] {
-        var list = [""] + store.data.kindList
-        if !list.contains(current) { list.append(current) }
-        return list
     }
 
     // MARK: Step 4: the summary

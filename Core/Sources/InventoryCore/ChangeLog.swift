@@ -13,6 +13,13 @@ public struct ChangeEntry: Sendable, Equatable, Identifiable {
 
 public enum ChangeLog {
     public static let entries: [ChangeEntry] = [
+        ChangeEntry(version: "0.6.2", date: "1 Jan 2027", new: [
+            "Give kinds: a search box above the kind tiles (with more than 11 kinds). Type a few letters and only those tiles stay; it empties for the next thing.",
+            "Room walk: with more than 11 rooms, a search box above the room tiles, and the tiles scroll.",
+        ], changed: [
+            "A thing's page: Room and Kind now open a list with a search box on top. Before: a menu you had to scroll. Now: type a few letters and tap.",
+            "Room walk, keep or skip: Kind opens the same list with search.",
+        ], fixed: []),
         ChangeEntry(version: "0.6.1", date: "26 Dec 2026", new: [], changed: [], fixed: [
             "Reminders: a tap on a reminder while the app was closed could be lost, so the app opened on Inventory. Now it always opens Look after.",
             "Reminders: a tap could stop the app while it was opening. Now it cannot.",

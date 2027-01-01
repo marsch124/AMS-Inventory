@@ -184,3 +184,11 @@ A delivered thing in AMS Order Journey can be sent here: name, shop, price, boug
 19.1 `Reminders.plan`: every call that takes away, reads or sets waiting reminders runs on one serial background queue. Waiting `inv-` reminders not wanted any more are removed; wanted ones are added under the same id, which replaces. Plans are numbered: an older one never lands on a newer one. The list of waiting reminders is waited for at most 10 seconds; without it nothing is removed, the wanted ones are still added. A background task (`StayAwake`) is held until a plan is handed over. Planned at start, on coming to the front, on leaving and after saving a thing; never while the things' database is out of reach (`store.packing` nil).
 19.2 `ReminderState.problem`: permission refused, or a reminder iOS did not take; a line in Look after (`lookafter-reminders-problem`). "Could not be set" goes when a later plan succeeds.
 19.3 `AppDelegate` answers taps in the completion-handler form on the main thread; the tap is kept in `ReminderTap.waiting` until the first screen listens, then Look after opens. With a page open, Look after is behind it and shows when the page is closed.
+
+
+## 20. Search in long lists (0.6.2)
+20.1 `SearchPick.swift` (the list shared by his apps, unchanged) and `Picks.swift`. Search on top, ready to type in; every typed word must be in the name; names that begin with it come first; capitals and accents do not matter. Sheet on iPhone with Cancel, popover on iPad and Mac.
+20.2 A thing's page: Room ("No room yet" on top, then the rooms in their order, each with its sign; identifier `thing-room`) and Kind ("No kind" on top, then his kinds in their order; `thing-kind`). The whole row opens the list. A kind the thing has that is no longer among his kinds stays in the list. Saved with Save as before; on the Mac, Escape closes the list first.
+20.3 Room walk, keep or skip: Kind opens the same list (`walk-kind`).
+20.4 Room walk, "Which room are you in?": with more than 11 rooms a search box stands above the tiles (`walk-room-search`); the tiles scroll.
+20.5 Give kinds: with more than 11 kinds a search box stands above the tiles (`kinds-sort-search`); it empties when the next thing comes. "Suggested" is still first while nothing is typed.

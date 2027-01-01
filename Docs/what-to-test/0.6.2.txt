@@ -1,0 +1,1 @@
+AMS Inventory 0.6.2: search in the room and kind lists. On a thing's page tap Room or Kind and type.
